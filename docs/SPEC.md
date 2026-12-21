@@ -313,10 +313,16 @@ After **Reveal**, the learner can open more detail in a panel, without leaving t
 |---|---|
 | A word in any answer | First its meaning here, its form and its dictionary form. **More** adds the concepts it uses, with their build notes and tracks, and other unlocked sentences with the word, the same form first |
 | A build step | The concept's title and build note, and other sentences the learner has unlocked that use it |
-| **Common mistakes**, under a build step (not built yet) | Typical wrong versions, and why each is wrong |
+| **Common mistakes**, under a build step | At most three typical wrong versions of its concept, each with the right one and why it is wrong |
 
-- Words and build steps use what `lexicon.json` and `concepts.json` already hold. Common mistakes are new text,
-  written for each rule and reviewed by a fluent person like the exercises.
+- Words and build steps use what `lexicon.json` and `concepts.json` already hold. Common mistakes are in
+  `mistakes.json`, and are reviewed by a fluent person like the exercises.
+- A mistake holds its concept, the English, the right version annotated like an answer, the wrong version and
+  why. The checker (§3.4) checks the right version and works out the track. `alsoNeeds` lists concepts that only
+  the wrong version or the explanation relies on, and they count too. A wrong version can't be an accepted
+  answer of any exercise. Some are correct Spanish with another meaning, and then the explanation says so.
+- Mistakes about the sentence on screen come first. One whose right version is the answer to a sentence still
+  to come in the session is left out.
 - Everything is written in advance. The app can't explain an arbitrary answer, which would need an AI service.
 - Nothing shown may depend on a later track than the learner has finished.
 - At most three other sentences are shown. This one and those still to come in the session are left out, so
@@ -501,8 +507,8 @@ preview, and Profiles becomes part of Settings.
 ```text
 index.html
 css/            pico.min.css (kept in the repo, with its license), main.css
-data/           concepts, lexicon, aliases, version, exercises/
-js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, drilldown, answer
+data/           concepts, lexicon, mistakes, aliases, version, exercises/
+js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, drilldown, mistakes, answer
 js/storage/     profile, store, lock, backup
 js/ui/          app.js (navigation and actions), one module per screen, report links, DOM helpers
 js/content.js   loads data/

@@ -24,6 +24,12 @@ const exercises = [1, 2, 3, 4].flatMap((number) => [
     steps: [{ es: 'legal', en: 'legal', concept: 'al-words' }], review: { status: 'checked' } },
 ]);
 
+const mistakes = [{
+  id: 'mis-1', concept: 'voy-a', prompt: "I'm going to sell.", wrong: 'Voy vender.', why: 'It needs a.',
+  right: { es: 'Voy a vender.', words: ['ir-a:pres.1s', 'vender:inf'], concepts: ['inf-after-verb'] },
+  review: { status: 'checked' },
+}];
+
 // jsdom has no showModal or close. The real ones are used in the browser check.
 HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
 HTMLDialogElement.prototype.close = function close() {
@@ -69,7 +75,7 @@ async function start({ profiles = [], raw = {}, changes = {} } = {}) {
   env = {
     root: document.querySelector('main'), header: document.querySelector('#status'), page: window,
     storage, store, makeId, locks: undefined, random: () => 0, now: () => new Date(2027, 0, 10, 12),
-    content: { contentVersion: 2, concepts: indexById(CONCEPTS), lexicon: indexById(LEXICON), exercises },
+    content: { contentVersion: 2, concepts: indexById(CONCEPTS), lexicon: indexById(LEXICON), mistakes, exercises },
     appVersion: '0.1.0', saveFile: vi.fn(), ...changes,
   };
   app = createApp(env);
@@ -137,7 +143,7 @@ describe('home', () => {
     expect(text()).toContain('not yet reviewed');
     app.stop();
     const approved = exercises.map((each) => ({ ...each, review: { status: 'approved', by: 'r', date: TODAY } }));
-    await start({ profiles: [profile()], changes: { content: { ...env.content, exercises: approved } } });
+    await start({ profiles: [profile()], changes: { content: { ...env.content, mistakes: [], exercises: approved } } });
     expect(text()).not.toContain('not yet reviewed');
   });
 });
@@ -214,7 +220,7 @@ describe('practice', () => {
     const legal = exercises.find(({ id }) => id === 'legal1');
     const answers = [{ es: 'no legal', words: ['no:adv', 'legal:adj'], concepts: [] }];
     const withWord = { ...legal, answers, steps: [wordStep, ...legal.steps] };
-    const content = { contentVersion: 2, concepts: indexById(CONCEPTS), lexicon: indexById(LEXICON), exercises: [withWord] };
+    const content = { contentVersion: 2, concepts: indexById(CONCEPTS), lexicon: indexById(LEXICON), mistakes: [], exercises: [withWord] };
     await start({ profiles: [profile({ concepts: { 'al-words': { step: 1, due: TODAY, lastUp: null } } })], changes: { content } });
     click('Start');
     press(' ');
@@ -415,6 +421,24 @@ describe('drill-downs', () => {
     [...document.querySelectorAll('.answer li button')].find((each) => each.textContent === 'venderlo').click();
     expect(dialog().textContent).toContain('pron-on-infinitive');
     expect(dialog().textContent).toContain('How it is built.');
+  });
+
+  it('shows common mistakes under the part they belong to', async () => {
+    await openGo();
+    const openStep = (es) => [...document.querySelectorAll('.answer li button')].find((each) => each.textContent === es).click();
+    openStep('Voy a');
+    expect(dialog().textContent).toContain('Common mistakes');
+    expect(dialog().textContent).toContain('Wrong: Voy vender.Right: Voy a vender.It needs a.');
+    expect(dialog().querySelector('s').lang).toBe('es');
+    inDialog('Close').click();
+    openStep('venderlo');
+    expect(dialog().textContent).not.toContain('Common mistakes');
+  });
+
+  it('keeps the banner until the common mistakes are approved too', async () => {
+    const approved = exercises.map((each) => ({ ...each, review: { status: 'approved', by: 'r', date: TODAY } }));
+    await start({ profiles: [profile()], changes: { content: { ...env.content, exercises: approved } } });
+    expect(text()).toContain('not yet reviewed');
   });
 
   it('does not give away a sentence that is still to come', async () => {

@@ -1,0 +1,248 @@
+[
+  {
+    "id": "mis-0001",
+    "concept": "expr-es",
+    "prompt": "It's legal.",
+    "right": {"es": "Es legal.", "words": ["ser:pres.3s", "legal:adj"], "concepts": []},
+    "wrong": "Lo es legal.",
+    "why": "Es already means \"it is\", so don't add a word for \"it\".",
+    "alsoNeeds": ["word-lo"],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0002",
+    "concept": "word-no",
+    "prompt": "It isn't normal.",
+    "right": {"es": "No es normal.", "words": ["no:adv", "ser:pres.3s", "normal:adj"], "concepts": []},
+    "wrong": "Es no normal.",
+    "why": "No goes before the verb, not after it.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0003",
+    "concept": "al-words",
+    "prompt": "It's illegal.",
+    "right": {"es": "Es ilegal.", "words": ["ser:pres.3s", "ilegal:adj"], "concepts": []},
+    "wrong": "Es illegal.",
+    "why": "Spanish writes it with one l at the start: ilegal.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0004",
+    "concept": "ly-mente",
+    "prompt": "constantly",
+    "right": {"es": "constantemente", "words": ["constantemente:adv"], "concepts": []},
+    "wrong": "constantmente",
+    "why": "Add -mente to the whole Spanish word, constante, and keep its last e.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0005",
+    "concept": "ly-mente",
+    "prompt": "normally",
+    "right": {"es": "normalmente", "words": ["normalmente:adv"], "concepts": []},
+    "wrong": "normalemente",
+    "why": "Normal has no e at the end, so -mente is added directly.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0006",
+    "concept": "ation-ar",
+    "prompt": "I want to participate.",
+    "right": {"es": "Quiero participar.", "words": ["querer:pres.1s", "participar:inf"], "concepts": ["inf-after-verb"]},
+    "wrong": "Quiero a participar.",
+    "why": "The -ar ending already covers \"to\", so nothing goes in front.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0007",
+    "concept": "ation-ar",
+    "prompt": "to cooperate",
+    "right": {"es": "cooperar", "words": ["cooperar:inf"], "concepts": []},
+    "wrong": "cooperacionar",
+    "why": "Take off the whole -ación, then add -ar: cooperación → cooperar.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0008",
+    "concept": "pron-on-infinitive",
+    "prompt": "I want to organize it.",
+    "right": {"es": "Quiero organizarlo.", "words": ["querer:pres.1s", "organizar:inf+lo:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+    "wrong": "Quiero lo organizar.",
+    "why": "Lo can't stand between the two verbs. Join it to the end of the second one.",
+    "alsoNeeds": ["word-lo"],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0009",
+    "concept": "pron-on-infinitive",
+    "prompt": "to inform me",
+    "right": {"es": "informarme", "words": ["informar:inf+me:obj"], "concepts": ["pron-on-infinitive"]},
+    "wrong": "informar me",
+    "why": "After a \"to\" form, the pronoun is joined on, making one word.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0010",
+    "concept": "voy-a",
+    "prompt": "I'm going to sign.",
+    "right": {"es": "Voy a firmar.", "words": ["ir-a:pres.1s", "firmar:inf"], "concepts": ["inf-after-verb"]},
+    "wrong": "Voy firmar.",
+    "why": "Voy needs a before the next verb.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0011",
+    "concept": "voy-a",
+    "prompt": "I'm going to explain.",
+    "right": {"es": "Voy a explicar.", "words": ["ir-a:pres.1s", "explicar:inf"], "concepts": ["inf-after-verb"]},
+    "wrong": "Voy a explico.",
+    "why": "Voy already says \"I\". The verb after voy a keeps its \"to\" form.",
+    "alsoNeeds": ["pres-o"],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0012",
+    "concept": "expr-debo",
+    "prompt": "I must cancel it.",
+    "right": {"es": "Debo cancelarlo.", "words": ["deber:pres.1s", "cancelar:inf+lo:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+    "wrong": "Debo a cancelarlo.",
+    "why": "Unlike voy, debo goes straight to the next verb, with no a.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0013",
+    "concept": "pres-o",
+    "prompt": "I'm preparing something.",
+    "right": {"es": "Preparo algo.", "words": ["preparar:pres.1s", "algo:pron"], "concepts": []},
+    "wrong": "Preparar algo.",
+    "why": "Preparar means \"to prepare\", and doesn't say who. The -o means \"I\".",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0014",
+    "concept": "pres-o",
+    "prompt": "I eat late.",
+    "right": {"es": "Como tarde.", "words": ["comer:pres.1s", "tarde:adv"], "concepts": []},
+    "wrong": "Comeo tarde.",
+    "why": "The -o replaces -er. It isn't added after the e.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0015",
+    "concept": "expr-tengo",
+    "prompt": "I have something.",
+    "right": {"es": "Tengo algo.", "words": ["tener:pres.1s", "algo:pron"], "concepts": []},
+    "wrong": "Teno algo.",
+    "why": "Tener gains a g in the \"I\" form: tengo.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0016",
+    "concept": "expr-tengo",
+    "prompt": "I'm coming later.",
+    "right": {"es": "Vengo más tarde.", "words": ["venir:pres.1s", "más-tarde:adv"], "concepts": ["pres-for-future"]},
+    "wrong": "Veno más tarde.",
+    "why": "Venir gains a g in the \"I\" form, like tengo: vengo.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0017",
+    "concept": "motion-a",
+    "prompt": "I'm coming to visit you.",
+    "right": {"es": "Vengo a visitarte.", "words": ["venir:pres.1s", "a:link", "visitar:inf+te:obj"], "concepts": ["pron-on-infinitive"]},
+    "wrong": "Vengo visitarte.",
+    "why": "A verb of movement needs a before the next verb.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0018",
+    "concept": "pres-a",
+    "prompt": "Why don't you visit us?",
+    "right": {"es": "¿Por qué no nos visitas?", "words": ["por-qué:question", "no:adv", "nos:obj", "visitar:pres.2s"], "concepts": ["pron-before-verb", "question"]},
+    "wrong": "¿Por qué no visitarnos?",
+    "why": "This is correct Spanish, but it means \"Why not visit us?\" and doesn't say who. For \"you\", use visitas.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0019",
+    "concept": "pres-a",
+    "prompt": "They talk a lot.",
+    "right": {"es": "Hablan mucho.", "words": ["hablar:pres.3p", "mucho:adv"], "concepts": []},
+    "wrong": "Habla mucho.",
+    "why": "Without the n, it means \"he\" or \"she\" talks. The n makes it \"they\".",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0020",
+    "concept": "pron-before-verb",
+    "prompt": "They're inviting me.",
+    "right": {"es": "Me invitan.", "words": ["me:obj", "invitar:pres.3p"], "concepts": ["pron-before-verb"]},
+    "wrong": "Invitanme.",
+    "why": "So far, a pronoun is joined only to a \"to\" form such as invitar. Invitan is a changed verb, so me goes before it.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0021",
+    "concept": "pron-before-verb",
+    "prompt": "I don't tolerate it.",
+    "right": {"es": "No lo tolero.", "words": ["no:adv", "lo:obj", "tolerar:pres.1s"], "concepts": ["pron-before-verb"]},
+    "wrong": "Lo no tolero.",
+    "why": "Nothing goes between the pronoun and the verb. No comes before both.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0022",
+    "concept": "pres-e-en",
+    "prompt": "They eat late.",
+    "right": {"es": "Comen tarde.", "words": ["comer:pres.3p", "tarde:adv"], "concepts": []},
+    "wrong": "Coman tarde.",
+    "why": "Comer is an -er verb, so it keeps the e: comen. The a sound belongs to -ar verbs.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0023",
+    "concept": "pres-e-en",
+    "prompt": "Why are they selling the house?",
+    "right": {"es": "¿Por qué venden la casa?", "words": ["por-qué:question", "vender:pres.3p", "la:art", "casa:noun.s"], "concepts": ["question"]},
+    "wrong": "¿Por qué vender la casa?",
+    "why": "This is correct Spanish, but it means \"Why sell the house?\" and doesn't say who. For \"they\", use venden.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0024",
+    "concept": "expr-puedo",
+    "prompt": "She can come.",
+    "right": {"es": "Puede venir.", "words": ["poder:pres.3s", "venir:inf"], "concepts": ["inf-after-verb"]},
+    "wrong": "Puede a venir.",
+    "why": "Puede goes straight to the next verb, with no a.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0025",
+    "concept": "expr-puedo",
+    "prompt": "You can explain. (informal)",
+    "right": {"es": "Puedes explicar.", "words": ["poder:pres.2s", "explicar:inf"], "concepts": ["inf-after-verb"]},
+    "wrong": "Puede explicar.",
+    "why": "Puede is for \"he\", \"she\" or formal \"you\". Informal \"you\" adds an s.",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0026",
+    "concept": "tengo-que",
+    "prompt": "I have to buy something.",
+    "right": {"es": "Tengo que comprar algo.", "words": ["tener-que:pres.1s", "comprar:inf", "algo:pron"], "concepts": ["inf-after-verb"]},
+    "wrong": "Tengo comprar algo.",
+    "why": "Tengo alone means \"I have\". Que makes it \"I have to\".",
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "mis-0027",
+    "concept": "tengo-que",
+    "prompt": "I don't have to do it.",
+    "right": {"es": "No tengo que hacerlo.", "words": ["no:adv", "tener-que:pres.1s", "hacer:inf+lo:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+    "wrong": "Tengo no que hacerlo.",
+    "why": "No goes before tengo, and nothing separates tengo from que.",
+    "review": {"status": "checked"}
+  }
+]
