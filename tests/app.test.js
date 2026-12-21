@@ -304,6 +304,11 @@ describe('custom practice', () => {
   });
   const answerAll = (keys) => keys.forEach((key) => { press(' '); press(key); if (document.querySelector('.parts')) press('Enter'); });
 
+  it('says why some tracks are missing from the list', async () => {
+    await openCustom();
+    expect(document.body.textContent).toContain('Only tracks with sentences are listed. More are on the way.');
+  });
+
   it('offers only tracks with sentences, with everything finished already chosen', async () => {
     await openCustom({ finishedTrack: 5 });
     expect([...document.querySelectorAll('input[type=checkbox]')].map(({ value }) => value)).toEqual(['2', '12']);

@@ -273,7 +273,7 @@ repeat; the app says when a concept has no new sentences left.
 
 **Custom practice** is a session on any tracks the learner checks, chosen on its own screen from Home:
 
-- Only tracks with sentences are listed, with how many. Finished tracks start checked. Buttons choose the
+- Only tracks with sentences are listed, with how many, and a line below the list says so. Finished tracks start checked. Buttons choose the
   finished tracks, all, or none, and a limit can be set. A shorter session is shared among the tracks.
 - Tracks past the finished track can be chosen. Their sentences are labelled "Looking ahead", and drill-downs
   explain them in full. This is the one exception to the rule in §2, and always the learner's choice.
