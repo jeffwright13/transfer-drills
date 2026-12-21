@@ -1,7 +1,7 @@
 # transfer-drills: Feature Spec
 
-_Living document. The checker (§3.4) and the concepts and words for tracks 2–14 exist; the rest is the
-intended design. Reasons are in
+_Living document. The checker (§3.4), the concepts and words for tracks 2–14, and 30 trial exercises
+exist; the rest is the intended design. Reasons are in
 `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
 ## 1. Terms
@@ -115,6 +115,9 @@ Content is static JSON in `data/`, the same for every profile. Static hosting ca
 - `words` holds lexicon ids. `+` joins an attached pronoun, also by id, so `+se:refl` and the `se` that
   replaces `le` stay distinct.
 - Each answer's `concepts` lists what its single words don't show, such as where a pronoun goes.
+- `answers` lists the natural ways to say it, not every correct one. Left out: `yo`, `él` or `ella` where
+  they add no emphasis, and mixed pronoun placement across two clauses. Typing (§5.5) will need to accept
+  these by rule.
 - `cues` settle what English leaves open: formal or informal "you", the gender of "it", which past.
 - On the draft map this example is track 13: `mañana` 10, `vender` 12, `puedo` 13.
 
@@ -170,7 +173,7 @@ matches, or `ser` or `estar` is right. Those depend on review.
 ### 3.5 Review
 
 `draft` → `checked` (passed the checker) → `approved` (accepted by a fluent person). Published content
-includes only `approved` exercises. During private use, `checked` exercises may be included, labelled
+includes only `approved` exercises, and each must say who approved it and when. During private use, `checked` exercises may be included, labelled
 "Not reviewed". Editing an approved exercise returns it to `draft`.
 
 ### 3.6 Which words are included

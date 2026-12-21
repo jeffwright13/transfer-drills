@@ -12,7 +12,9 @@ const legal = {
   id: 'ex-1', size: 'phrase', prompt: "It's legal.",
   answers: [{ es: 'Es legal.', words: ['ser:pres.3s', 'legal:adj'], concepts: [] }],
   focus: 'al-words', steps: [{ es: 'legal', en: 'legal', concept: 'al-words' }],
+  review: { status: 'checked' },
 };
+const reviewed = (review) => ({ exercises: { 'a.json': [{ ...legal, review }] } });
 const content = (changes = {}) => ({
   concepts: CONCEPTS, lexicon: LEXICON, aliases: {},
   version: { contentVersion: 1, exerciseFiles: ['a.json'] },
@@ -21,7 +23,11 @@ const content = (changes = {}) => ({
 });
 
 describe('findContentProblems', () => {
-  it('accepts valid content', () => expect(findContentProblems(content())).toEqual([]));
+  it('accepts valid content', () => {
+    expect(findContentProblems(content())).toEqual([]);
+    const approved = { status: 'approved', by: 'reviewer-1', date: '2027-01-15' };
+    expect(findContentProblems(content(reviewed(approved)))).toEqual([]);
+  });
 
   it.each([
     ['a bad concept', { concepts: [...CONCEPTS, CONCEPTS[0]] }, /more than once/],
@@ -34,6 +40,10 @@ describe('findContentProblems', () => {
     ['an alias for an id still in use', { aliases: { 'al-words': ['ant-ente'] } }, /still in use/],
     ['an alias that is not a list', { aliases: { old: 'al-words' } }, /alias "old"/],
     ['a repeated exercise id', { exercises: { 'a.json': [legal, legal] } }, /"ex-1" appears more than once/],
+    ['a missing review', reviewed(undefined), /ex-1.*review status/],
+    ['an unknown review status', reviewed({ status: 'good' }), /ex-1.*review status/],
+    ['approval without a name', reviewed({ status: 'approved', date: '2027-01-15' }), /ex-1.*who approved/],
+    ['approval without a date', reviewed({ status: 'approved', by: 'reviewer-1' }), /ex-1.*who approved/],
     ['an exercise the checker refuses', { exercises: { 'a.json': [{ ...legal, focus: 'voy-a' }] } }, /ex-1.*voy-a/],
   ])('reports %s', (_name, changes, message) => {
     expect(findContentProblems(content(changes)).join('\n')).toMatch(message);
@@ -60,6 +70,7 @@ describe('main', () => {
 
   it('reports success and what still needs confirming', () => {
     expect(main(folder, log)).toBe(0);
+    expect(output.join('\n')).toContain('0 of 1 exercises approved');
     expect(output.join('\n')).toMatch(new RegExp(`${CONCEPTS.length} of ${CONCEPTS.length} concepts not yet confirmed`));
   });
 
