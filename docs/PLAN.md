@@ -84,12 +84,12 @@ in plain modules.
 
 | Area | Tests that matter most |
 |---|---|
-| Track rule | For every finished track from 1 to 90, no session or example list contains a later exercise |
-| Checker, deliberate mistakes | Later grammar hidden in a second answer; an unknown word; an annotation that doesn't match the text; an ambiguous form given the wrong meaning; a construction left off the list; an expression used as if it were a rule (`vende` before 12) |
+| Track rule | For every finished track from 1 to 90, no session or example list contains a later exercise, or shows a later alternative |
+| Checker, deliberate mistakes | Later grammar in a second answer that isn't reflected in that answer's track; two attached pronouns before 25; an unknown word; an annotation that doesn't match the text; an ambiguous form given the wrong meaning; a construction left off the list; an expression used as if it were a rule (`vende` before 12) |
 | Content | Every published exercise passes the checker and is `approved` |
-| Scheduler | Every grade at every step; two answers in one day; daylight saving, year end, clock moved back; rebuilding schedules from the log gives the same result |
-| Storage | Full storage, unreadable data, newer data, each upgrade, an interrupted import, a second tab |
-| Backup | Export then import gives equal data |
+| Scheduler | Every grade at every step; two answers in one day; daylight saving, year end, clock moved back; rebuilding from the log gives the same result, before and after condensing; undo restores everything |
+| Storage | Full storage, unreadable data, newer data, each upgrade, an interrupted import, a second tab, a stale tab trying to save, no `navigator.locks` |
+| Backup | Export then import gives equal data, apart from the id |
 | Answers (Stage 4) | `hablo`/`habló`, `n`/`ñ`, composed and decomposed characters |
 
 An ambiguous form with a wrong but valid meaning can't always be caught by code. The test records which

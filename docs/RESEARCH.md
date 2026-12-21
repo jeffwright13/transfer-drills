@@ -47,7 +47,10 @@ It agrees with the transcript on the compound past (21), `estar` and `ser` (29, 
 | `-a/-an/-as` endings | My own error, not caught by the review: 11, not 12. `-e/-en` is 12 |
 | Design B's `le lo → se lo` at 38, `e→i` at 18 | Not supported: 62, and `sigo` at 75 |
 
-Two rounds of checking each found errors. Expect more, which is why Stage 1 includes listening.
+| Pronoun before the verb | Found while checking the PR #1 review: `lo quiero ver` is at 11, not 12 |
+| Two pronouns attached to an infinitive | Same check: first used at 25. The review put it at 12, where the transcript has them only before the verb |
+
+Every round of checking has found errors. Expect more, which is why Stage 1 includes listening.
 
 ## 4. Lessons from sibling repos
 
@@ -63,7 +66,12 @@ Two rounds of checking each found errors. Expect more, which is why Stage 1 incl
 | dreaming-tools | Coverage minimums, runtime-only audit gate, PR template | Reused |
 | (vendor research) | OpenAI's Speech API shuts down on 2027-01-06 | apg-web's OpenAI voices can't be relied on after that |
 
-## 5. Rights
+## 5. Browser behavior checked
+
+2026-12-21, headless Chrome: when a second page takes a lock with `steal: true`, the first page's
+`navigator.locks.request()` rejects with `AbortError`. Not checked in Firefox or Safari.
+
+## 6. Rights
 
 No licence or terms were found on the two Language Transfer pages checked (the FAQ and the *Complete
 Spanish* page). That is not permission. So:
@@ -74,7 +82,7 @@ Spanish* page). That is not permission. So:
 - The repo is public and will be shared with learners. Contact Language Transfer before announcing it,
   to ask whether they object and how they'd like to be credited.
 
-## 6. Not verified
+## 7. Not verified
 
 - Track numbers by ear, and whether the transcript matches the current audio.
 - How long writing and reviewing an exercise takes.

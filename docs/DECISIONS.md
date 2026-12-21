@@ -11,6 +11,27 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Each answer has its own concepts and track
+**Decision:** Concepts that single words don't show are listed per answer, not per exercise. The main
+answer sets the exercise's track. An alternative may belong to a later track, and is hidden until the
+learner gets there.
+**Rationale:** Devin's review of PR #1 showed that the spec's own example failed the checker, because its
+two answers place the pronoun differently. The earlier design also rejected any alternative from a later
+track. That would lose good answers: `voy a venderlo` and `lo voy a vender` are both right, but rely on
+different rules. In typing practice, a hidden alternative still counts as correct.
+
+---
+
+## 2026-12-21 — Saves check which tab owns the profile
+**Decision:** Besides the browser lock, each open profile has an owner token that is checked before every
+save. Where locks aren't available, the token and the `storage` event are used alone.
+**Rationale:** The review said that a tab isn't told when its lock is stolen. A test in Chrome showed
+that it is (`RESEARCH.md` §5), so no extra messaging was added. The review was right that a sleeping tab
+could still save first, and that locks are missing outside HTTPS and localhost. A small gap remains, and
+is accepted because it needs one person to grade in two tabs at the same moment.
+
+---
+
 ## 2026-12-21 — Public repo from the start, under the MIT license
 **Decision:** The source is public before the app works, with the MIT license the maintainer's other
 projects use. Hosting the app is a separate, later decision.
@@ -54,6 +75,7 @@ either withhold `quiere` or allow `vende` too early.
 ---
 
 ## 2026-12-21 — Code computes each exercise's track; review covers what code can't
+**Superseded in part by:** 2026-12-21 — Each answer has its own concepts and track
 **Decision:** Every word of every answer is annotated and matched to a lexicon entry that names the
 concepts it needs. The checker rebuilds the sentence from the annotations, so they can't disagree
 with the text. Recognized constructions add concepts. The highest track wins. One JavaScript checker
@@ -96,6 +118,7 @@ so few sentences, logging first showings gives similar evidence without holding 
 ---
 
 ## 2026-12-21 — One saved record per profile, open in one tab at a time
+**Superseded in part by:** 2026-12-21 — Saves check which tab owns the profile
 **Decision:** A profile is a single `localStorage` value containing everything. A browser lock lets one
 tab at a time use it. Unreadable data is left where it is, and the app refuses to write to it.
 **Rationale:** Separate keys can be left half-updated, and re-reading before a save doesn't prevent two

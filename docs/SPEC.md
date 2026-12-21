@@ -17,7 +17,9 @@ _Living document. Nothing is built yet, so this describes the intended design. R
 ## 2. The rule
 
 > An exercise is available only if its track is at or below the learner's finished track. Its track
-> is the highest one among all the concepts it uses.
+> is the highest one among all the concepts its main answer uses.
+
+Each alternative answer has its own track, and is shown only once the learner has reached it.
 
 Code computes the track. Authors never type it in.
 
@@ -26,8 +28,14 @@ it. Hearing it in passing doesn't count.
 
 ## 3. Content
 
-Content is static JSON in `data/`, the same for every profile. `data/version.json` holds the content
-version.
+Content is static JSON in `data/`, the same for every profile. Static hosting can't list a folder, so
+`data/version.json` holds the content version and the exercise files to load:
+
+```json
+{ "contentVersion": 1, "exerciseFiles": ["tracks-02-14.json"] }
+```
+
+`scripts/check-content.js` fails if that list doesn't match the files in `data/exercises/`.
 
 ### 3.1 Concept
 
@@ -51,22 +59,26 @@ version.
 
 - `note` records anything that qualifies the track number, in our own words, never as a transcript
   excerpt.
-- Ids never change meaning. If a concept is split or renamed, `data/aliases.json` maps the old id so
-  saved progress survives.
+- Ids never change meaning. If a concept is renamed, split or merged, `data/aliases.json` maps the old
+  id to a list of new ones, such as `{ "old-id": ["new-a", "new-b"] }`. After a split, every new concept
+  inherits the old step and due date. After a merge, the lowest step and earliest due date win. Old
+  answers keep the old id and are translated when read.
 - `unit` only groups concepts on screen.
 
 ### 3.2 Lexicon entry
 
 ```json
 { "id": "poder:pres.1s", "form": "puedo", "lemma": "poder", "type": "verb",
-  "gloss": "I can", "concepts": ["expr-puedo"] }
+  "gloss": "I can", "needs": [["expr-puedo"]] }
 ```
 
 - One entry per meaning. `como` has `comer:pres.1s` (I eat) and `como:conj` (like).
-- A form's track is the highest among its concepts.
-- When a form is taught first as an expression and later by a rule, `concepts` may be a list of
-  alternatives, and the earliest one that is fully available applies:
-  `"anyOf": [["expr-quiere"], ["word-querer", "pres-e-en", "stem-e-ie"]]`.
+- `needs` is always a list of routes, and each route is a list of concepts. A route's track is the
+  highest among its concepts, and the form's track is that of its earliest route. Most forms have one
+  route. `quiere` has two, because it is taught as an expression before the rules that explain it:
+  `"needs": [["expr-quiere"], ["word-querer", "pres-e-en", "stem-e-ie"]]`.
+- A set expression of several words, such as `por qué` or `más tarde`, is one entry with spaces in
+  `form`. Knowing `por qué` (track 8) therefore doesn't unlock `por` (track 50).
 - A word the course never says is allowed if a taught rule produces it, such as `legalmente`. Each is
   still an entry approved by a person, because the rules have exceptions and false friends.
 
@@ -80,12 +92,13 @@ version.
   "cues": ["it = a masculine thing"],
   "answers": [
     { "es": "No puedo venderlo mañana.",
-      "words": ["no", "poder:pres.1s", "vender:inf+lo", "mañana:adv"] },
+      "words": ["no:adv", "poder:pres.1s", "vender:inf+lo:obj", "mañana:adv"],
+      "concepts": ["inf-after-verb", "pron-on-infinitive"] },
     { "es": "No lo puedo vender mañana.",
-      "words": ["no", "lo:obj", "poder:pres.1s", "vender:inf", "mañana:adv"] }
+      "words": ["no:adv", "lo:obj", "poder:pres.1s", "vender:inf", "mañana:adv"],
+      "concepts": ["inf-after-verb", "pron-before-verb"] }
   ],
   "focus": "expr-puedo",
-  "concepts": ["pron-on-infinitive"],
   "steps": [
     { "es": "No puedo", "en": "I can't", "concept": "expr-puedo" },
     { "es": "venderlo", "en": "sell it", "concept": "pron-on-infinitive" },
@@ -96,28 +109,41 @@ version.
 ```
 
 - `size` is `word`, `phrase` or `sentence`.
-- The first answer is the main one. `+lo` marks an attached pronoun.
-- `concepts` adds what single words don't show, such as where a pronoun goes.
+- The first answer is the main one. `focus` and `steps` describe it.
+- `words` holds lexicon ids. `+` joins an attached pronoun, also by id, so `+se:refl` and the `se` that
+  replaces `le` stay distinct.
+- Each answer's `concepts` lists what its single words don't show, such as where a pronoun goes.
 - `cues` settle what English leaves open: formal or informal "you", the gender of "it", which past.
 - On the draft map this example is track 13: `mañana` 10, `vender` 12, `puedo` 13.
 
 ### 3.4 The checker
 
 `js/core/checker.js` is a pure function. Given an exercise, the lexicon and the concepts, it returns the
-track and a list of problems. It fails an exercise when:
+track of each answer and a list of problems. It fails an exercise when:
 
-1. an annotated word isn't in the lexicon;
-2. **the sentence rebuilt from `words` doesn't match `es`**, ignoring capitals and punctuation, so a
-   wrong or missing annotation can't slip through;
+1. in any answer, a word or attached pronoun isn't in the lexicon;
+2. in any answer, **the sentence rebuilt from `words` doesn't match `es`**. Capitals and punctuation are
+   ignored, but accents are not, so `hablo` can't pass as `habló`;
 3. a concept id is unknown;
-4. a recognized construction is present but its concept isn't listed;
-5. another answer has a later track than the main one;
-6. a step's Spanish isn't in the main answer, or a step's concept isn't used by the exercise;
-7. the focus isn't one of the concepts used.
+4. in any answer, a recognized construction is present but that answer doesn't list it;
+5. a step's Spanish isn't in the main answer;
+6. the focus or a step's concept isn't used by the main answer. For a word with several routes, a
+   concept from any of its routes counts as used;
+7. no step has the focus as its concept, since the learner needs that button after a miss.
+
+**An answer's track** is the highest among its words (each by its earliest route) and its listed
+concepts. The main answer also counts the focus and the steps' concepts. So an exercise that uses
+`quiere` (track 8) to practise `stem-e-ie` belongs to track 15.
+
+**Attached pronouns and accents.** One pronoun on an infinitive adds no accent (`venderlo`). Two add one
+to the infinitive's last vowel (`vendérmelo`). Two attached pronouns are a separate concept, first used
+at track 25, so knowing how to attach one and how to order two doesn't unlock it. Gerunds and commands
+get their own accent rules when their content block is prepared. Until then the checker rejects
+pronouns attached to them.
 
 Constructions recognized for tracks 2–14: an infinitive after another verb, a pronoun before a verb, a
-pronoun attached to an infinitive, and two pronouns together. Each later content block adds its own
-before any sentences are written.
+pronoun attached to an infinitive, and two pronouns together. Two attached pronouns are recognized too,
+so they can be refused. Each later content block adds its own before any sentences are written.
 
 **What it can't do:** recognize every construction, or judge whether the Spanish is natural, the English
 matches, or `ser` or `estar` is right. Those depend on review.
@@ -147,12 +173,13 @@ includes only `approved` exercises. During private use, `checked` exercises may 
 
 1. Show the English prompt and its cues.
 2. The learner says the Spanish aloud, then presses **Reveal** (`Space`).
-3. Show the answer, any alternatives, and the build steps.
+3. Show the answer, any alternatives the learner has reached, and the build steps.
 4. The learner chooses **Missed** (`1`), **Slow** (`2`) or **Got it** (`3`). Each button shows when the
    concept would come back, such as "3 days".
 5. After Missed, the build steps become buttons: "Which part went wrong?" The focus is preselected, and
    `Enter` accepts it.
-6. **Undo** (`U`) reverses the last grade.
+6. **Undo** (`U`) reverses the last grade. The app keeps the profile as it was before that grade and puts
+   it back, so the schedule, the log and the word counts all return together.
 
 ### 5.2 Schedule
 
@@ -201,7 +228,7 @@ A setting adds a text box, with buttons for `á é í ó ú ü ñ ¿ ¡`.
 
 | Result | Shown | Suggested grade |
 |---|---|---|
-| Matches any answer | "Correct" | Got it |
+| Matches any answer, including one from a later track | "Correct" | Got it |
 | Only accents differ, and what was typed isn't another word | "Check the accents", differences marked | Slow |
 | Only accents differ, but it makes another word (`hablo` / `habló`) | Both meanings | Missed |
 | Anything else | "Doesn't match a listed answer", both shown | None; the learner grades |
@@ -251,6 +278,8 @@ sentence.
   "appVersion": "0.1.0", "contentVersion": 1, "profile": {} }
 ```
 
+- `profile` is the stored record (§9) without its `id`. Import assigns a new one.
+
 - The whole file is validated before anything is saved. An unknown schema or newer version is refused
   with a reason.
 - Import always creates a new profile with a new id, adding a number if the name is taken. Saving is
@@ -278,25 +307,53 @@ the file claims.
 |---|---|
 | `td_device` | Theme, text size, active profile id |
 | `td_profile_{id}` | Everything for one profile |
+| `td_owner_{id}` | Which tab may save the profile. Removed with the profile, never exported |
 
 ```json
 { "schemaVersion": 1, "id": "…", "name": "…", "createdAt": "…", "lastExportAt": null,
   "settings": {}, "finishedTrack": 14,
   "concepts": { "expr-puedo": { "step": 2, "due": "2027-01-18", "lastUp": "2027-01-15" } },
-  "answers": [["2027-01-15", "ex-0413", "expr-puedo", 3, 1]],
-  "words": {}, "reports": [] }
+  "words": {
+    "course": { "mañana:adv": { "seen": 4, "lastSeen": "2027-01-15", "recent": ["ex-0413"],
+                                "starred": false, "hidden": false } },
+    "own": { "own-1": { "spanish": "la mochila", "english": "backpack", "type": "noun",
+                        "gender": "f", "note": "", "createdAt": "2027-01-15",
+                        "starred": true, "hidden": false } },
+    "cards": { "own-1": { "step": 1, "due": "2027-01-16", "lastUp": "2027-01-15" } }
+  },
+  "answers": [["2027-01-15", "ex-0413", "expr-puedo", 3, 1],
+              ["2027-01-15", null, "word:own-1", 3, 1]],
+  "base": { "through": null, "concepts": {}, "cards": {}, "totals": {} },
+  "reports": [] }
 ```
 
-Each `answers` row is date, exercise, concept charged, grade (1–3), and flags. The flags mark a first
-showing, a same-session retry and free practice. "I know this" is logged too, as grade 4 with no
-exercise, so schedules can be rebuilt from the log alone. Condensing old rows keeps the current
-schedules as the new starting point.
+**Words.** `course` is keyed by lemma and type. `cards` holds the schedule of every starred word, from
+either list. Unstarring a word keeps its card, so starring it again resumes.
+
+**Answers.** Each row is date, exercise, what was charged, grade and flags.
+
+- What was charged is a concept id, or `word:` and a key for a word card, which has no exercise.
+- Grades are 1 Missed, 2 Slow, 3 Got it, and 4 for "I know this", which has no exercise either.
+- Flags are added together: 1 first showing, 2 same-session retry, 4 free practice. These numbers never
+  change meaning.
+
+**Rebuilding.** Schedules are always the result of replaying `answers` on top of `base`. Until rows are
+condensed, `base` is empty. Condensing replays the oldest rows into `base`, sets `through` to the last
+date covered, and adds their grade counts to `totals`, per concept or word.
 
 - **Size.** A row is about 45 characters, so 20 answers a day is roughly 330,000 characters a year.
   Browsers usually allow about five million per site, and GitHub Pages projects under one account share
   it. At 20,000 rows the app suggests an export and offers to condense the oldest rows into totals.
 - **One tab.** The app holds a browser lock (`navigator.locks`) for the open profile. A second tab says
-  the profile is open elsewhere and offers to take over, which makes the first tab read-only.
+  the profile is open elsewhere and offers to take over. Taking over steals the lock, which ends the first
+  tab's lock request with an `AbortError`, and that tab becomes read-only.
+- **Ownership check.** A tab that was asleep may try to save before it handles that error. So opening a
+  profile also writes a random token to `td_owner_{id}`, and every save first checks that the token is
+  still its own. This narrows the gap but can't close it completely, because `localStorage` has no
+  locking.
+- **Without locks.** Browsers offer `navigator.locks` only on HTTPS and localhost, so a phone opening the
+  app over a home network address won't have it. There the token and the browser's `storage` event do the
+  job alone. Random ids use `crypto.getRandomValues`, which works everywhere.
 - **Unreadable or newer data** is never changed. The app says which, and offers to download it as is or
   use another profile.
 - **A failed save** shows an error that stays until resolved. The current state stays in memory and can
@@ -355,6 +412,7 @@ first; the rest support them.
 | 3 | rule | `-ant/-ent` → `-ante/-ente`; `-ble` | |
 | 3 | rule | `-ly` → `-mente` | yes |
 | 4 | expression | `quiero`, `no quiero`, `te quiero` | |
+| 4 | rule | An infinitive after another verb (`quiero preparar`) | |
 | 4 | rule | `-tion` → `-ción`, and verbs from it (`preparar`) | yes |
 | 5 | rule | A pronoun attached to an infinitive (`lo`) | yes |
 | 5 | rule | `-ence` → `-encia` | |
@@ -369,8 +427,9 @@ first; the rest support them.
 | 10 | expression | `tengo`, `vengo` | yes |
 | 10 | word | `mañana`, `más tarde` | |
 | 11 | rule | `-ar` verbs: `-a`, `-an`, `-as` | yes |
+| 11 | rule | A pronoun before the verb (`lo quiero ver`) | yes |
 | 12 | rule | `-er/-ir` verbs: `-e`, `-en`, `-es` | yes |
-| 12 | rule | A pronoun before the verb; two together (`me lo`) | yes |
+| 12 | rule | Two pronouns together, before the verb (`me lo venden`) | |
 | 12 | rule | `-ity` → `-idad` | |
 | 13 | expression | `puedo`, `puede`, `puedes` + infinitive | yes |
 | 13 | word | `hacer`, `qué` | |
@@ -390,6 +449,7 @@ For planning only. Kinds and individual words are settled when each block is pre
 | 21 | `he hablado` |
 | 22 | `nosotros`, `tú`, `usted` |
 | 24 | `doy`; `me/te` as "to me/to you" |
+| 25 | Two pronouns attached to an infinitive (`vendérmelo`) |
 | 27, 28 | `el/la`, `un/una`, adjectives; plural agreement, `son` |
 | 29, 31, 33 | `estar`; `ser`; adjectives that change meaning |
 | 34 | `estoy hablando` |
