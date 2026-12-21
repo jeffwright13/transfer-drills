@@ -3,7 +3,7 @@ import { attachPronouns, entryTrack, isConjugated, isInfinitive, parseWord } fro
 import { splitWords } from './text.js';
 
 const SIZES = ['word', 'phrase', 'sentence'];
-const MAX_ATTACHED = 2;
+const MAX_PRONOUNS = 2;
 
 /** Constructions the checker can recognize, by concept id. Each content block adds its own. */
 const CONSTRUCTIONS = {
@@ -154,7 +154,7 @@ function findConstructions(tokens, report) {
 
 function findAttached(token, found, report) {
   const { entry, attached } = token;
-  const allowed = isInfinitive(entry) && attached.length <= MAX_ATTACHED
+  const allowed = isInfinitive(entry) && attached.length <= MAX_PRONOUNS
     && attached.every((pronoun) => pronoun.type === 'object-pronoun');
   if (!allowed) {
     report('bad-attachment', `"${writeToken(token)}": only one or two object pronouns on an infinitive are supported`);
@@ -174,16 +174,23 @@ function findVerbBefore(tokens, position, found, report) {
   }
 }
 
+/** Look at a run of pronouns as a whole, from its first one: "me lo vende" is one run of two. */
 function findPronounUse(tokens, position, found, report) {
   const isPronoun = (token) => token?.entry.type === 'object-pronoun';
-  const next = tokens[position + 1];
-  if (isPronoun(next)) {
-    found.add(CONSTRUCTIONS.twoPronounsBeforeVerb);
-  } else if (next && isConjugated(next.entry)) {
-    found.add(CONSTRUCTIONS.pronounBeforeVerb);
-  } else {
-    report('misplaced-pronoun', `"${tokens[position].entry.form}" must come right before a conjugated verb`);
+  if (isPronoun(tokens[position - 1])) return;
+
+  let end = position;
+  while (isPronoun(tokens[end])) end += 1;
+  const count = end - position;
+  const next = tokens[end];
+
+  if (count > MAX_PRONOUNS || !next || !isConjugated(next.entry)) {
+    const run = tokens.slice(position, end).map(({ entry }) => entry.form).join(' ');
+    report('misplaced-pronoun', `"${run}": only one or two pronouns, right before a conjugated verb, are supported`);
+    return;
   }
+  found.add(CONSTRUCTIONS.pronounBeforeVerb);
+  if (count > 1) found.add(CONSTRUCTIONS.twoPronounsBeforeVerb);
 }
 
 /** Check the focus and the build steps, which describe the main answer. */
@@ -221,7 +228,7 @@ function containsPhrase(text, phrase) {
 }
 
 function findAmbiguous(tokens, lexicon) {
-  return tokens.flatMap(({ entry }) => {
+  return tokens.flatMap(({ entry, attached }) => [entry, ...attached]).flatMap((entry) => {
     const others = [...lexicon.values()]
       .filter((other) => other.id !== entry.id && other.form === entry.form)
       .map((other) => other.id);

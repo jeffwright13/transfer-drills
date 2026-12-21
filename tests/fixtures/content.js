@@ -50,5 +50,7 @@ export const LEXICON = [
   entry('para-mí:expr', 'para mí', 'expression', ['expr-para-mi']),
   entry('yo:subj', 'yo', 'subject-pronoun', ['word-yo']),
   entry('lo:obj', 'lo', 'object-pronoun', ['pron-on-infinitive']),
+  entry('la:obj', 'la', 'object-pronoun', ['pron-on-infinitive']),
+  entry('la:art', 'la', 'article', ['expr-es']),
   entry('me:obj', 'me', 'object-pronoun', ['pron-on-infinitive']),
 ];

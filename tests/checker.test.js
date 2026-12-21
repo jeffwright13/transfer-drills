@@ -86,7 +86,7 @@ describe('deliberate mistakes', () => {
 
   it.each([
     ['a word missing from the lexicon', (e) => { e.answers[0].words[0] = 'nunca:adv'; }, 'unknown-word'],
-    ['an attached pronoun missing from the lexicon', (e) => { e.answers[0].words[2] = 'vender:inf+la:obj'; }, 'unknown-word'],
+    ['an attached pronoun missing from the lexicon', (e) => { e.answers[0].words[2] = 'vender:inf+nos:obj'; }, 'unknown-word'],
     ['a missing word annotation', (e) => { e.answers[0].words.pop(); }, 'text-mismatch'],
     ['an annotation for a different word', (e) => { e.answers[0].words[3] = 'legal:adj'; }, 'text-mismatch'],
     ['a missing accent in the text', (e) => { e.answers[0].es = 'No puedo venderlo manana.'; }, 'text-mismatch'],
@@ -164,6 +164,24 @@ describe('pronouns', () => {
   ])('refuses a separate pronoun before %s', (_name, es, words, focus) => {
     expect(codes(check(exercise(es, words, focus)))).toContain('misplaced-pronoun');
   });
+});
+
+describe('several separate pronouns', () => {
+  it('refuses three before a verb', () => {
+    const words = ['me:obj', 'lo:obj', 'lo:obj', 'vender:pres.3s'];
+    expect(codes(check(exercise('Me lo lo vende.', words, 'pres-e-en', ['pron-before-verb', 'two-prons-before-verb']))))
+      .toContain('misplaced-pronoun');
+  });
+
+  it('reports two before an infinitive once, without asking for a construction that is not there', () => {
+    expect(codes(check(exercise('Me lo vender.', ['me:obj', 'lo:obj', 'vender:inf'], 'word-vender'))))
+      .toEqual(['misplaced-pronoun']);
+  });
+});
+
+it('lists attached pronouns whose spelling has another meaning', () => {
+  const result = check(exercise('Venderla.', ['vender:inf+la:obj'], 'word-vender', ['pron-on-infinitive']));
+  expect(result).toMatchObject({ problems: [], ambiguous: [{ answer: 0, used: 'la:obj', others: ['la:art'] }] });
 });
 
 describe('infinitives', () => {

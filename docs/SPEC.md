@@ -131,11 +131,12 @@ track of each answer and a list of problems. It fails an exercise when:
 6. the focus or a step's concept isn't used by the main answer. For a word with several routes, a
    concept from any of its routes counts as used;
 7. no step has the focus as its concept, since the learner needs that button after a miss;
-8. a separate object pronoun isn't right before a conjugated verb, or pronouns are attached to something
-   other than an infinitive;
+8. separate object pronouns aren't right before a conjugated verb, pronouns are attached to something
+   other than an infinitive, or there are more than two together;
 9. an infinitive follows an entry of type `expression`. Those are complete as they stand, so `te quiero`
    plus `ver` can't pass as track 4 when it is really a pronoun before a verb. Phrases that do take an
-   infinitive, such as `voy a` and `tengo que`, are entered as type `verb`.
+   infinitive, such as `voy a` and `tengo que`, are entered as type `verb`, and question words such as
+   `por qué` as type `question`.
 
 If any word or concept is unknown, there is no track, so the exercise can't be shown.
 
