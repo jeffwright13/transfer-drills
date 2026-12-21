@@ -3,9 +3,10 @@ import { trackPicker } from './setup.js';
 
 /**
  * @param {{ finishedTrack: number, due: number, daysToNext: number | null, available: number,
- *   coverage: { first: number, last: number } | null, onStart: () => void, onTrack: (track: number) => void }} view
+ *   coverage: { first: number, last: number } | null, onStart: () => void,
+ *   onCustom: () => void, onTrack: (track: number) => void }} view
  */
-export function homeScreen({ finishedTrack, due, daysToNext, available, coverage, onStart, onTrack }) {
+export function homeScreen({ finishedTrack, due, daysToNext, available, coverage, onStart, onCustom, onTrack }) {
   return el('section', {},
     el('h2', { tabindex: -1 }, 'Practice'),
     available > 0
@@ -15,6 +16,7 @@ export function homeScreen({ finishedTrack, due, daysToNext, available, coverage
       ]
       : el('p', {}, `There are no sentences for track ${finishedTrack} yet.`,
         coverage && ` The first ones need track ${coverage.first}.`),
+    coverage && el('p', {}, el('button', { type: 'button', class: 'outline', onclick: onCustom }, 'Custom practice')),
     trackPicker(finishedTrack, ({ target }) => onTrack(Number(target.value))),
     coverage && finishedTrack > coverage.last
       && el('p', {}, el('small', {}, `Sentences so far cover tracks ${coverage.first} to ${coverage.last}.`)));

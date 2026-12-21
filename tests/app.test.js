@@ -292,6 +292,93 @@ describe('practice', () => {
   });
 });
 
+describe('custom practice', () => {
+  // The invented "-al" sentences are track 2, and the "voy a" ones track 12.
+  const openCustom = async (changes) => {
+    await start({ profiles: [profile(changes)] });
+    click('Custom practice');
+  };
+  const track = (number) => [...document.querySelectorAll('input[type=checkbox]')].find(({ value }) => value === String(number));
+  const choose = (...numbers) => document.querySelectorAll('input[type=checkbox]').forEach((box) => {
+    if (box.checked !== numbers.includes(Number(box.value))) box.click();
+  });
+  const answerAll = (keys) => keys.forEach((key) => { press(' '); press(key); if (document.querySelector('.parts')) press('Enter'); });
+
+  it('offers only tracks with sentences, with everything finished already chosen', async () => {
+    await openCustom({ finishedTrack: 5 });
+    expect([...document.querySelectorAll('input[type=checkbox]')].map(({ value }) => value)).toEqual(['2', '12']);
+    expect([track(2).checked, track(12).checked]).toEqual([true, false]);
+    expect(track(12).closest('label').textContent).toContain('ahead');
+    expect(track(2).closest('label').textContent).toContain('4 sentences');
+  });
+
+  it('says how many sentences are chosen, and chooses in groups', async () => {
+    await openCustom({ finishedTrack: 5 });
+    expect(text()).toContain('4 sentences chosen');
+    click('All tracks');
+    expect(text()).toContain('8 sentences chosen');
+    click('None');
+    expect(text()).toContain('0 sentences chosen');
+    click('Finished tracks');
+    expect(text()).toContain('4 sentences chosen');
+  });
+
+  it('explains when nothing is chosen, and stays there', async () => {
+    await openCustom();
+    click('None');
+    submit('Start');
+    expect(document.querySelector('[role=alert]').textContent).toContain('at least one track');
+    expect(document.querySelectorAll('input[type=checkbox]')).toHaveLength(2);
+  });
+
+  it('can look ahead without changing the finished track or the reviews', async () => {
+    await openCustom({ finishedTrack: 5 });
+    choose(12);
+    submit('Start');
+    expect(text()).toContain('Looking ahead');
+    expect(text()).toContain("I'm going to sell it");
+    press(' ');
+    [...document.querySelectorAll('.answer button')].find((each) => each.textContent === 'venderlo').click();
+    [...document.querySelectorAll('dialog button')].find((each) => each.textContent === 'More').click();
+    expect(document.querySelector('dialog').textContent).toContain('Track 12');
+    document.querySelector('dialog').close();
+    press('3');
+    expect(saved()).toMatchObject({ finishedTrack: 5, concepts: {} });
+    expect(saved().answers).toHaveLength(1);
+  });
+
+  it('limits the number of sentences', async () => {
+    await openCustom();
+    fill('How many', '5');
+    submit('Start');
+    expect(text()).toContain('1 of 5');
+  });
+
+  it('ends with a score and a line for each track', async () => {
+    await openCustom({ finishedTrack: 5 });
+    submit('Start');
+    answerAll(['3', '3', '1', '2']);
+    expect(text()).toContain('Your results');
+    expect(text()).toContain('4 answered: 2 got it, 1 slow, 1 missed');
+    expect(text()).toContain('Track 2: 2 of 4');
+    click('Practice these');
+    expect(text()).toContain('Extra practice');
+  });
+
+  it('is offered even when daily practice has nothing yet', async () => {
+    await openCustom({ finishedTrack: 1 });
+    click('All tracks');
+    submit('Start');
+    expect(text()).toContain('1 of 8');
+  });
+
+  it('can be left without starting', async () => {
+    await openCustom();
+    click('Cancel');
+    expect(text()).toContain('Highest track');
+  });
+});
+
 describe('drill-downs', () => {
   const dialog = () => document.querySelector('dialog');
   const inDialog = (label) => [...dialog().querySelectorAll('button')].find((each) => each.textContent.includes(label));

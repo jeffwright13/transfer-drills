@@ -1,7 +1,9 @@
 import { GRADES } from '../core/scheduler.js';
 import { el, inDays, spanish } from './dom.js';
 
-const KIND_LABELS = { due: 'Review', new: 'New', extra: 'Extra practice', retry: 'Once more' };
+const KIND_LABELS = {
+  due: 'Review', new: 'New', extra: 'Extra practice', retry: 'Once more', custom: 'Custom practice', ahead: 'Looking ahead',
+};
 const GRADE_BUTTONS = [
   { grade: GRADES.MISSED, key: '1', label: 'Missed' },
   { grade: GRADES.SLOW, key: '2', label: 'Slow' },

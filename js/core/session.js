@@ -3,13 +3,15 @@ import { FLAGS, GRADES, recordAnswer } from './scheduler.js';
 
 /** A concept needs this many exercises before it is scheduled, or its sentences would soon be memorized. */
 const MIN_EXERCISES = 4;
+/** A retry isn't repeated, and custom practice is a test, so a miss there stays a miss. */
+const WITHOUT_RETRY = ['retry', 'custom', 'ahead'];
 const RETRY_GAP = { shortest: 3, choices: 3 };
 
 /**
  * @typedef {object} QueueItem
  * @property {string} exerciseId
  * @property {string} focus
- * @property {'due' | 'new' | 'extra' | 'retry'} kind
+ * @property {'due' | 'new' | 'extra' | 'retry' | 'custom' | 'ahead'} kind
  * @property {number} flags
  */
 
@@ -140,6 +142,37 @@ export function buildFreePractice({ profile, catalog, conceptIds, random }) {
 }
 
 /**
+ * A session on chosen tracks, finished or not, outside the schedule. A short one is shared among the tracks.
+ *
+ * @param {{ profile: object, catalog: ReturnType<typeof createCatalog>, tracks: number[], count: number,
+ *   random: () => number }} options the catalog must reach the highest chosen track
+ * @returns {QueueItem[]} "ahead" marks sentences past the finished track
+ */
+export function buildCustomPractice({ profile, catalog, tracks, count, random }) {
+  const lastShown = findLastShown(profile.answers);
+  let remaining = tracks
+    .map((track) => [...catalog.items.values()].filter((item) => item.track === track).map(({ id }) => id));
+  const chosen = [];
+  while (chosen.length < count && remaining.some((ids) => ids.length > 0)) {
+    remaining = remaining.map((ids) => {
+      if (ids.length === 0 || chosen.length >= count) return ids;
+      const next = leastRecent(ids, lastShown, random);
+      chosen.push(next);
+      return ids.filter((id) => id !== next);
+    });
+  }
+  return separateRepeats(shuffle(chosen, random).map((exerciseId) => {
+    const { focus, track } = catalog.items.get(exerciseId);
+    return { exerciseId, focus, kind: track > profile.finishedTrack ? 'ahead' : 'custom', flags: FLAGS.FREE };
+  }));
+}
+
+function shuffle(list, random) {
+  const waiting = [...list];
+  return list.map(() => waiting.splice(Math.floor(random() * waiting.length), 1)[0]);
+}
+
+/**
  * Start practising a queue. Practice states are never changed; each grade makes a new one.
  *
  * @param {{ profile: object, queue: QueueItem[] }} options
@@ -168,7 +201,7 @@ export function gradeCurrent(state, { grade, charged }, { catalog, today, random
   const flags = item.flags | (isFirst ? FLAGS.FIRST : 0) | (blamed === item.focus ? 0 : FLAGS.PART);
 
   const after = recordAnswer(profile, { date: today, exerciseId: item.exerciseId, charged: blamed, grade, flags });
-  const nextQueue = isMiss && item.kind !== 'retry'
+  const nextQueue = isMiss && !WITHOUT_RETRY.includes(item.kind)
     ? withRetry(queue, position, blamed, { answers: after.answers, catalog, random })
     : queue;
   return practiceState(after, nextQueue, position + 1, { ...state, previous: null });
