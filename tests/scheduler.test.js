@@ -100,6 +100,11 @@ it.each([
 
 it('shows no interval when the answer changes nothing', () => {
   expect(daysUntilNext(undefined, GOT_IT, FLAGS.FREE, TODAY)).toBeNull();
+  expect(daysUntilNext(undefined, MISSED, FLAGS.PART, TODAY)).toBeNull();
+  const overdue = { step: 3, due: '2027-01-05', lastUp: null };
+  expect(daysUntilNext(overdue, MISSED, FLAGS.FREE, TODAY)).toBeNull();
+  expect(daysUntilNext(overdue, MISSED, FLAGS.RETRY, TODAY)).toBeNull();
+  expect(daysUntilNext({ ...overdue, due: '2027-01-20' }, MISSED, FLAGS.FREE, TODAY)).toBe(1);
 });
 
 it('rebuilds the same schedules from the log, whatever was answered', () => {

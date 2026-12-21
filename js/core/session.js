@@ -25,6 +25,7 @@ export function createCatalog(exercises, content, finishedTrack) {
   const items = new Map();
   const byFocus = new Map();
   for (const exercise of exercises) {
+    if (exercise.review?.status === 'draft') continue;
     const { track, answerTracks, problems } = checkExercise(exercise, content);
     if (problems.length > 0 || track > finishedTrack) continue;
     const answers = exercise.answers.filter((_answer, position) => answerTracks[position] <= finishedTrack);

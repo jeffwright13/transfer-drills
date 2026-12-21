@@ -99,6 +99,8 @@ export function rebuildSchedules({ answers, base }) {
  * @returns {number | null} days until the next review, or null if this answer wouldn't change it
  */
 export function daysUntilNext(current, grade, flags, today) {
-  const changesNothing = flags & FLAGS.RETRY || (flags & FLAGS.FREE && (grade !== GRADES.MISSED || !current));
-  return changesNothing ? null : daysBetween(today, nextSchedule(current, grade, flags, today).due);
+  if (flags & FLAGS.RETRY) return null;
+  const next = nextSchedule(current, grade, flags, today);
+  if (!next || (flags & FLAGS.FREE && next.due === current.due)) return null;
+  return daysBetween(today, next.due);
 }

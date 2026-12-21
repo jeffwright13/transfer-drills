@@ -43,6 +43,11 @@ describe('createCatalog', () => {
     expect(catalogAt(39, [exercise]).items.get('x1').answers).toHaveLength(2);
   });
 
+  it('leaves out drafts', () => {
+    const withStatus = (status) => catalogAt(90, [{ ...LEGAL[0], review: { status } }]).items.size;
+    expect([withStatus('draft'), withStatus('checked'), withStatus('approved')]).toEqual([0, 1, 1]);
+  });
+
   it('leaves out an exercise the checker refuses', () => {
     expect(catalogAt(90, [{ ...LEGAL[0], focus: 'voy-a' }]).items.size).toBe(0);
   });
