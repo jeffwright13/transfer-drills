@@ -1,7 +1,7 @@
 # transfer-drills: Feature Spec
 
-_Living document. The checker (§3.4), the concepts and words for tracks 2–14, and 30 trial exercises
-exist; the rest is the intended design. Reasons are in
+_Living document. The checker (§3.4), the concepts and words for tracks 2–14, 30 trial exercises, and the
+storage and backup code (§8, §9) exist, without screens yet. The rest is the intended design. Reasons are in
 `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
 ## 1. Terms
@@ -173,7 +173,7 @@ matches, or `ser` or `estar` is right. Those depend on review.
 ### 3.5 Review
 
 `draft` → `checked` (passed the checker) → `approved` (accepted by a fluent person). Published content
-includes only `approved` exercises, and each must say who approved it and when. During private use, `checked` exercises may be included, labelled
+includes only `approved` exercises from the public launch, and each must say who approved it and when. In the preview, `checked` exercises may be included, labelled
 "Not reviewed". Editing an approved exercise returns it to `draft`.
 
 ### 3.6 Which words are included
@@ -362,7 +362,7 @@ the file claims.
 
 ```json
 { "schemaVersion": 1, "id": "…", "name": "…", "createdAt": "…", "lastExportAt": null,
-  "settings": {}, "finishedTrack": 14,
+  "settings": { "sessionLength": 15, "newPerSession": 3, "collectWords": true }, "finishedTrack": 14,
   "concepts": { "expr-puedo": { "step": 2, "due": "2027-01-18", "lastUp": "2027-01-15" } },
   "words": {
     "course": { "mañana:adv": { "seen": 4, "lastSeen": "2027-01-15", "recent": ["ex-0413"],
@@ -389,7 +389,7 @@ either list. Unstarring a word keeps its card, so starring it again resumes.
 
 **Rebuilding.** Schedules are always the result of replaying `answers` on top of `base`. Until rows are
 condensed, `base` is empty. Condensing replays the oldest rows into `base`, sets `through` to the last
-date covered, and adds their grade counts to `totals`, per concept or word.
+date covered, and adds their grade counts to `totals`, per concept or word: `[missed, slow, got it, known]`.
 
 Renamed, split and merged concept ids (`data/aliases.json`) are translated in `base` as well as in
 `answers`. Otherwise progress that has been condensed would be lost.
@@ -409,6 +409,7 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
   job alone. Random ids use `crypto.getRandomValues`, which works everywhere.
 - **Unreadable or newer data** is never changed. The app says which, and offers to download it as is or
   use another profile.
+- **Names** are at most 60 characters.
 - **A failed save** shows an error that stays until resolved. The current state stays in memory and can
   be exported.
 - **Upgrades** are ordered, tested functions that run on a copy. The result is saved only if it passes
@@ -437,7 +438,7 @@ index.html
 css/            pico.min.css (kept in the repo), main.css
 data/           concepts, lexicon, aliases, version, exercises/
 js/core/        text, curriculum, lexicon, checker, scheduler, session, answer
-js/storage/     store, profiles, words, backup
+js/storage/     profile, store, lock, backup
 js/ui/          one module per screen
 js/app.js       startup and navigation
 scripts/        check-content.js (runs the checker over data/)
