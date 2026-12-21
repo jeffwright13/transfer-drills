@@ -2,7 +2,7 @@ import { daysBetween, localDate } from '../core/dates.js';
 import { LAST_TRACK, isText } from '../core/curriculum.js';
 import { GRADES, daysUntilNext } from '../core/scheduler.js';
 import {
-  buildFreePractice, buildSession, countDue, createCatalog, gradeCurrent, startPractice, undo,
+  buildCustomPractice, buildFreePractice, buildSession, countDue, createCatalog, gradeCurrent, startPractice, undo,
 } from '../core/session.js';
 import { backupFileName, exportProfile, importProfile } from '../storage/backup.js';
 import { describeWord, examplesOfConcept, examplesOfWord, splitAnswer } from '../core/drilldown.js';
@@ -10,13 +10,14 @@ import { holdLock } from '../storage/lock.js';
 import { createProfile, uniqueName, validateProfile } from '../storage/profile.js';
 import { watchOwner } from '../storage/store.js';
 import { el } from './dom.js';
+import { customScreen } from './custom.js';
 import { openPart, openWord } from './drilldown.js';
 import { homeScreen } from './home.js';
 import { blameableParts, practiceScreen } from './practice.js';
 import { profilesScreen, switchButtons } from './profiles.js';
 import { gitHubReportUrl } from './report.js';
 import { setupScreen } from './setup.js';
-import { summarize, summaryScreen } from './summary.js';
+import { resultsByTrack, summarize, summaryScreen } from './summary.js';
 
 const SAVE_ERRORS = {
   full: 'Your last change was not saved, because the browser’s storage for this site is full.',
@@ -48,13 +49,15 @@ const IMPORT_ERRORS = {
 export function createApp(env) {
   const { root, header, page, store, content } = env;
   const isPreview = content.exercises.some(({ review }) => review?.status !== 'approved');
-  const everyTrack = [...createCatalog(content.exercises, content, LAST_TRACK).items.values()].map(({ track }) => track);
+  const everyTrack = [...createCatalog(content.exercises, content, LAST_TRACK).items.values()]
+    .map(({ track }) => track).sort((a, b) => a - b);
+  const sentencesByTrack = new Map(everyTrack.map((track) => [track, everyTrack.filter((each) => each === track).length]));
   const coverage = everyTrack.length > 0 ? { first: Math.min(...everyTrack), last: Math.max(...everyTrack) } : null;
 
   let open = null; // { session, lock, stopWatching } for the profile being used
   let profile = null;
   let catalog = null;
-  let practice = null; // { state, phase, answersBefore }
+  let practice = null; // { state, phase, answersBefore, catalog, isCustom }
   let screen = { name: 'setup' };
   let openings = 0; // counts attempts to open a profile, so that a slow one can tell it is out of date
   let saveError = null;
@@ -118,7 +121,16 @@ export function createApp(env) {
       available: catalog.items.size,
       coverage,
       onStart: () => begin(buildSession({ profile, catalog, today: today(), random: env.random })),
+      onCustom: () => show('custom'),
       onTrack: changeTrack,
+    }),
+    custom: () => customScreen({
+      sentencesByTrack,
+      finishedTrack: profile.finishedTrack,
+      chosen: screen.tracks ?? new Set(everyTrack.filter((track) => track <= profile.finishedTrack)),
+      limit: screen.limit ?? Infinity,
+      onStart: beginCustom,
+      onCancel: goHome,
     }),
     practice: practiceView,
     summary: summaryView,
@@ -297,18 +309,33 @@ export function createApp(env) {
     return dates.length > 0 ? daysBetween(today(), dates.sort()[0]) : null;
   }
 
-  function begin(queue) {
+  function beginCustom({ tracks, limit }) {
+    if (tracks.length === 0) {
+      screen = { name: 'custom', tracks: new Set(), limit };
+      message = 'Choose at least one track.';
+      render();
+      return;
+    }
+    // Looking ahead needs sentences that daily practice hides.
+    const wider = createCatalog(content.exercises, content, Math.max(profile.finishedTrack, ...tracks));
+    const queue = buildCustomPractice({ profile, catalog: wider, tracks, count: limit, random: env.random });
+    begin(queue, { from: wider, isCustom: true });
+  }
+
+  function begin(queue, { from = catalog, isCustom = false } = {}) {
     if (queue.length === 0) {
       message = 'There is nothing to practice with these settings. Allow at least one new concept per session.';
       render();
       return;
     }
-    practice = { state: startPractice({ profile, queue }), phase: 'prompt', answersBefore: profile.answers.length };
+    practice = {
+      state: startPractice({ profile, queue }), phase: 'prompt', answersBefore: profile.answers.length, catalog: from, isCustom,
+    };
     show('practice');
   }
 
   const currentItem = () => practice.state.queue[practice.state.position];
-  const currentExercise = () => catalog.items.get(currentItem().exerciseId);
+  const currentExercise = () => practice.catalog.items.get(currentItem().exerciseId);
 
   function practiceView() {
     const { state, phase } = practice;
@@ -339,11 +366,11 @@ export function createApp(env) {
   /** Where examples come from. This sentence and those still to come are left out, so no answer is given away. */
   function exampleSource() {
     const { queue, position } = practice.state;
-    return { catalog, lexicon: content.lexicon, hidden: queue.slice(position).map(({ exerciseId }) => exerciseId) };
+    return { catalog: practice.catalog, lexicon: content.lexicon, hidden: queue.slice(position).map(({ exerciseId }) => exerciseId) };
   }
 
   function showWord(text, word) {
-    openWord(root, text, describeWord(word, content, profile.finishedTrack), examplesOfWord(word, exampleSource()));
+    openWord(root, text, describeWord(word, content, practice.catalog.finishedTrack), examplesOfWord(word, exampleSource()));
   }
 
   function showPart(text, conceptId) {
@@ -372,7 +399,9 @@ export function createApp(env) {
   }
 
   function grade(value, charged) {
-    const state = gradeCurrent(practice.state, { grade: value, charged }, { catalog, today: today(), random: env.random });
+    const state = gradeCurrent(practice.state, { grade: value, charged }, {
+      catalog: practice.catalog, today: today(), random: env.random,
+    });
     moveTo(state);
   }
 
@@ -385,14 +414,17 @@ export function createApp(env) {
   }
 
   function summaryView() {
-    const totals = summarize(profile.answers.slice(practice.answersBefore));
-    const practicable = totals.missedConcepts.filter((id) => catalog.byFocus.has(id));
+    const { answersBefore, catalog: from, isCustom } = practice;
+    const answers = profile.answers.slice(answersBefore);
+    const totals = summarize(answers);
+    const practicable = totals.missedConcepts.filter((id) => from.byFocus.has(id));
     return summaryScreen({
       totals,
+      trackResults: isCustom && answers.length > 0 && resultsByTrack(answers, (id) => from.items.get(id).track),
       missedTitles: totals.missedConcepts.map((id) => content.concepts.get(id).title),
       daysToNext: daysToNextReview(),
       onPracticeMissed: practicable.length > 0
-        && (() => begin(buildFreePractice({ profile, catalog, conceptIds: practicable, random: env.random }))),
+        && (() => begin(buildFreePractice({ profile, catalog: from, conceptIds: practicable, random: env.random }), { from })),
       onUndo: practice.state.previous && undoLast,
       onHome: goHome,
     });

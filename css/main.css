@@ -106,3 +106,11 @@ dialog article > button {
 dialog :is(h2, div):focus {
   outline: none;
 }
+
+.note {
+  color: var(--pico-muted-color);
+}
+
+fieldset .quiet {
+  margin-bottom: 1rem;
+}

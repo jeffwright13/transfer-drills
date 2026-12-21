@@ -11,6 +11,17 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Learners can practise any tracks, but the finished track stays theirs to set
+**Decision:** Custom practice covers any chosen tracks, including ones not finished yet, and doesn't affect the
+schedule except to bring back a scheduled concept that is missed. The app never raises the finished track by
+itself.
+**Rationale:** The finished track answers two questions, how far the learner has got and what to practise.
+Checking old material, a final test and looking ahead need the second without the first. Raising it
+automatically after good results was considered, but the app can't know what the learner has listened to, so
+it could unlock material they haven't heard.
+
+---
+
 ## 2026-12-21 — Export TSV, JSON and Anki decks in the first release
 **Decision:** Sentences and words can be exported as TSV, JSON and `.apkg`. This replaces the Stage 4 plan of
 a text file only. The approach follows the developer's earlier Anki projects: `sql.js` and `JSZip` in the

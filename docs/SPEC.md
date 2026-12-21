@@ -20,6 +20,8 @@ the intended design. Reasons are in `DECISIONS.md`. Features marked **[Stage n]*
 > An exercise is available only if its track is at or below the learner's finished track. Its track
 > is the highest one among all the concepts its main answer uses.
 
+The one exception is custom practice (§5.3), where the learner may choose to look ahead.
+
 Each alternative answer has its own track, and is shown only once the learner has reached it.
 
 Code computes the track. Authors never type it in.
@@ -269,6 +271,16 @@ One record per concept. Steps 1–6 are 1, 3, 7, 14, 30 and 60 days.
 Reviews beyond the session length wait, with no penalty. With the small first release, sentences will
 repeat; the app says when a concept has no new sentences left.
 
+**Custom practice** is a session on any tracks the learner checks, chosen on its own screen from Home:
+
+- Only tracks with sentences are listed, with how many. Finished tracks start checked. Buttons choose the
+  finished tracks, all, or none, and a limit can be set. A shorter session is shared among the tracks.
+- Tracks past the finished track can be chosen. Their sentences are labelled "Looking ahead", and drill-downs
+  explain them in full. This is the one exception to the rule in §2, and always the learner's choice.
+- It follows the free practice rule below. The finished track doesn't change.
+- It works as a test: the order is mixed, and a miss isn't repeated in the same session.
+- The summary adds the score for each track, such as "Track 4: 3 of 4". Only **Got it** counts.
+
 **Free practice** covers a chosen concept, unit or track range. Correct answers don't change the
 schedule. A miss makes the concept due tomorrow, unless it is due sooner. Free practice never starts a new
 concept.
@@ -276,7 +288,7 @@ concept.
 ### 5.4 Session summary
 
 Answered, Got it, Slow and Missed counts, the concepts missed with a **Practice these** button, and when
-the next reviews are due. No percentages or streaks.
+the next reviews are due. No percentages or streaks. Custom practice also shows the score for each track.
 
 ### 5.5 Typing [Stage 4]
 
@@ -469,7 +481,7 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
 | **Words** | §7 |
 | **Settings** | Profile, device, backup and import, about |
 
-**Built so far:** Practice with its summary; a short Home (reviews due, Start, finished track); and a
+**Built so far:** Practice with its summary; Custom practice; a short Home (reviews due, Start, finished track); and a
 Profiles screen with the name, session settings, backup, import, switching and deleting. The rest follow the
 preview, and Profiles becomes part of Settings.
 

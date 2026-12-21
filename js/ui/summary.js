@@ -17,10 +17,26 @@ export function summarize(answers) {
   };
 }
 
-export function summaryScreen({ totals, missedTitles, daysToNext, onPracticeMissed, onUndo, onHome }) {
+/**
+ * @param {Parameters<typeof summarize>[0]} answers
+ * @param {(exerciseId: string) => number} trackOf
+ * @returns {{ track: number, gotIt: number, answered: number }[]} in track order
+ */
+export function resultsByTrack(answers, trackOf) {
+  const tracks = [...new Set(answers.map(([, exerciseId]) => trackOf(exerciseId)))].sort((a, b) => a - b);
+  return tracks.map((track) => {
+    const { gotIt, answered } = summarize(answers.filter(([, exerciseId]) => trackOf(exerciseId) === track));
+    return { track, gotIt, answered };
+  });
+}
+
+/** `trackResults` is given only for custom practice. */
+export function summaryScreen({ totals, trackResults, missedTitles, daysToNext, onPracticeMissed, onUndo, onHome }) {
   return el('section', {},
-    el('h2', { tabindex: -1 }, 'Done for now'),
+    el('h2', { tabindex: -1 }, trackResults ? 'Your results' : 'Done for now'),
     el('p', {}, `${totals.answered} answered: ${totals.gotIt} got it, ${totals.slow} slow, ${totals.missed} missed.`),
+    trackResults && el('ul', {}, trackResults.map(({ track, gotIt, answered }) => el('li', {},
+      `Track ${track}: ${gotIt} of ${answered} got it`))),
     missedTitles.length > 0 && [
       el('h3', {}, 'Worth another look'),
       el('ul', {}, missedTitles.map((title) => el('li', {}, title))),

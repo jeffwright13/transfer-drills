@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FLAGS, GRADES } from '../js/core/scheduler.js';
-import { buildFreePractice, buildSession, countDue, createCatalog, gradeCurrent, startPractice, undo } from '../js/core/session.js';
+import { buildCustomPractice, buildFreePractice, buildSession, countDue, createCatalog, gradeCurrent, startPractice, undo } from '../js/core/session.js';
 import { createProfile } from '../js/storage/profile.js';
 import { indexById } from '../js/core/curriculum.js';
 import { CONCEPTS, LEXICON } from './fixtures/content.js';
@@ -142,6 +142,58 @@ describe('buildFreePractice', () => {
   it('can be practised', () => {
     const queue = free(['al-words']);
     expect(startPractice({ profile: profileWith(), queue })).toMatchObject({ queue, position: 0, isDone: false });
+  });
+});
+
+describe('buildCustomPractice', () => {
+  // Tracks: "al" 2, "no" 2, "voy a" and "eat" 12.
+  const custom = (tracks, count, { finishedTrack = 14, answers = [], pick = random } = {}) => buildCustomPractice({
+    profile: profileWith({ finishedTrack, answers }), catalog: catalogAt(14), tracks, count, random: pick,
+  });
+  const tracksOf = (queue) => queue.map(({ exerciseId }) => catalogAt(14).items.get(exerciseId).track);
+
+  it('uses only the chosen tracks', () => {
+    expect(new Set(tracksOf(custom([2], 50)))).toEqual(new Set([2]));
+    expect(custom([2], 50)).toHaveLength(LEGAL.length + NO.length);
+    expect(custom([5], 50)).toEqual([]);
+    expect(custom([2, 2], 50)).toHaveLength(LEGAL.length + NO.length);
+  });
+
+  it('shares a short session among the tracks, without repeats', () => {
+    const queue = custom([2, 12], 6);
+    expect(tracksOf(queue).filter((track) => track === 2)).toHaveLength(3);
+    expect(new Set(queue.map(({ exerciseId }) => exerciseId)).size).toBe(6);
+  });
+
+  it('prefers sentences never shown', () => {
+    const answers = [...LEGAL, ...NO].slice(1).map(({ id, focus }) => ['2027-01-02', id, focus, 3, 0]);
+    expect(custom([2], 1, { answers })[0].exerciseId).toBe('legal1');
+  });
+
+  it('mixes the order', () => {
+    let seed = 3;
+    const pick = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    expect(tracksOf(custom([2, 12], 50, { pick })).join()).not.toBe(tracksOf(custom([2, 12], 50, { pick })).join());
+  });
+
+  it('marks what is past the finished track, and is always free practice', () => {
+    const queue = custom([2, 12], 50, { finishedTrack: 5 });
+    queue.forEach(({ exerciseId, kind, flags }) => {
+      expect(kind).toBe(catalogAt(14).items.get(exerciseId).track > 5 ? 'ahead' : 'custom');
+      expect(flags).toBe(FLAGS.FREE);
+    });
+  });
+
+  it('does not repeat a miss, change a rising schedule, or schedule anything new', () => {
+    const profile = profileWith({ finishedTrack: 5, concepts: { 'al-words': due(3, '2027-01-20') } });
+    let state = startPractice({ profile, queue: buildCustomPractice({ profile, catalog: catalogAt(14), tracks: [2, 12], count: 50, random }) });
+    const total = state.queue.length;
+    while (!state.isDone) state = gradeCurrent(state, { grade: GRADES.GOT_IT }, { catalog: catalogAt(14), today: TODAY, random });
+    expect(state.profile.concepts).toEqual(profile.concepts);
+    state = startPractice({ profile, queue: state.queue });
+    while (!state.isDone) state = gradeCurrent(state, { grade: GRADES.MISSED }, { catalog: catalogAt(14), today: TODAY, random });
+    expect(state.queue).toHaveLength(total);
+    expect(state.profile.concepts).toEqual({ 'al-words': { ...due(3), due: '2027-01-11' } });
   });
 });
 
