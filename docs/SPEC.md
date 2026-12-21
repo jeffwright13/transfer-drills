@@ -13,7 +13,7 @@ the intended design. Reasons are in `DECISIONS.md`. Features marked **[Stage n]*
 | **Lexicon** | The Spanish word forms the app knows, each with the concepts it needs |
 | **Exercise** | An English prompt, its Spanish answers and its build steps |
 | **Focus** | The one concept an exercise is mainly practising |
-| **Finished track** | The last track the learner has completed, set by the learner |
+| **Finished track** | The highest-numbered track the learner has completed, set by the learner. Listening again to an earlier one doesn't change it |
 
 ## 2. The rule
 
@@ -473,7 +473,7 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
 Profiles screen with the name, session settings, backup, import, switching and deleting. The rest follow the
 preview, and Profiles becomes part of Settings.
 
-- The first visit asks for a name and the last finished track, or offers to restore a backup.
+- The first visit asks for a name and the highest finished track, or offers to restore a backup.
 - Home says so when no sentence is available for the learner's track, and which track the first one needs.
 - A banner says the sentences aren't reviewed, until every published exercise is `approved`.
 - If saving fails, a message stays until a save works, and offers a backup of what is on screen.
