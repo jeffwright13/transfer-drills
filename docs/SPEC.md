@@ -1,6 +1,7 @@
 # transfer-drills: Feature Spec
 
-_Living document. Only the checker (§3.4) is built; the rest is the intended design. Reasons are in
+_Living document. The checker (§3.4) and the concepts and words for tracks 2–14 exist; the rest is the
+intended design. Reasons are in
 `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
 ## 1. Terms
@@ -24,7 +25,8 @@ Each alternative answer has its own track, and is shown only once the learner ha
 Code computes the track. Authors never type it in.
 
 **When something counts as taught:** at the track where the teacher first asks the student to produce
-it. Hearing it in passing doesn't count.
+it. Hearing it in passing doesn't count. A rule counts from the track where the student first applies it
+to a new word, not where an example of it first appears.
 
 ## 3. Content
 
@@ -154,11 +156,11 @@ get their own accent rules when their content block is prepared. Until then the 
 pronouns attached to them.
 
 Constructions recognized for tracks 2–14: an infinitive after another verb, a pronoun before a verb, a
-pronoun attached to an infinitive, and two pronouns together. Two attached pronouns are recognized too,
+pronoun attached to an infinitive, two pronouns together, and a question (any answer containing `?`). Two attached pronouns are recognized too,
 so they can be refused. Each later content block adds its own before any sentences are written.
 
 The checker looks for these by concept id, so the ids are fixed: `inf-after-verb`, `pron-before-verb`,
-`two-prons-before-verb`, `pron-on-infinitive` and `two-prons-on-infinitive`. An infinitive counts as
+`two-prons-before-verb`, `pron-on-infinitive`, `two-prons-on-infinitive` and `question`. An infinitive counts as
 following a verb if only adverbs or subject pronouns stand between them.
 
 **What it can't do:** recognize every construction, or judge whether the Spanish is natural, the English
@@ -171,6 +173,12 @@ includes only `approved` exercises. During private use, `checked` exercises may 
 "Not reviewed". Editing an approved exercise returns it to `draft`.
 
 **Report this sentence** saves a note in the profile, which can be exported.
+
+### 3.6 Which words are included
+
+Only words the course says by the track in question, plus forms made from them by a taught rule. Left out
+until their own block: forms with an untaught change (`continúo`, `muestro`, `quieren`), and `el` with
+masculine nouns (track 27).
 
 ## 4. Profiles
 
@@ -421,40 +429,51 @@ docs/
 
 ## Appendix A: Concept map for the first release, tracks 2–14
 
-From the transcript, not yet confirmed by ear. **Focus** marks the 12 concepts proposed for scheduling
-first; the rest support them.
+A summary of `data/concepts.json`, which is what the app uses and also holds the build notes. It comes
+from reading tracks 1–14 of the transcript in full, and isn't confirmed by ear yet. **Focus** marks the 12
+concepts proposed for scheduling first; the rest support them.
 
-| Track | Kind | Concept | Focus |
+| Track | Kind | Concepts | Focus |
 |---|---|---|---|
-| 2 | rule | `-al` words | yes |
-| 2 | expression | `es`, `no es` | |
-| 3 | rule | `-ant/-ent` → `-ante/-ente`; `-ble` | |
-| 3 | rule | `-ly` → `-mente` | yes |
-| 4 | expression | `quiero`, `no quiero`, `te quiero` | |
-| 4 | rule | An infinitive after another verb (`quiero preparar`) | |
-| 4 | rule | `-tion` → `-ción`, and verbs from it (`preparar`) | yes |
-| 5 | rule | A pronoun attached to an infinitive (`lo`) | yes |
-| 5 | rule | `-ence` → `-encia` | |
-| 5 | word | `yo` for emphasis; `pero` | |
-| 6 | rule | `-o` for "I", also meaning "I am …ing" | yes |
-| 6 | word | `ahora` | |
-| 7 | rule | `voy a` + infinitive | yes |
-| 7 | word | `los`, `algo`, `ver` | |
-| 8 | expression | `quiere`, `debo` + infinitive, `por qué` | |
-| 8 | word | `la`, `venir` | |
-| 9 | word | `saber`, `sí` | |
-| 10 | expression | `tengo`, `vengo` | yes |
-| 10 | word | `mañana`, `más tarde` | |
-| 11 | rule | `-ar` verbs: `-a`, `-an`, `-as` | yes |
-| 11 | rule | A pronoun before the verb (`lo quiero ver`) | yes |
-| 12 | rule | `-er/-ir` verbs: `-e`, `-en`, `-es` | yes |
-| 12 | rule | Two pronouns together, before the verb (`me lo venden`) | |
-| 12 | rule | `-ity` → `-idad` | |
-| 13 | expression | `puedo`, `puede`, `puedes` + infinitive | yes |
-| 13 | word | `hacer`, `qué` | |
-| 14 | expression | `tengo que` + infinitive | yes |
-| 14 | expression | `tiene`, `tienen`, `tienes`, `viene`, `sé`, `salgo`, `pongo` | |
-| 14 | word | `cuándo`, `él`, `ella` | |
+| 2 | rule | -al words | yes |
+| 2 | expression | es | |
+| 2 | word | no | |
+| 3 | rule | -ly → -mente | yes |
+| 3 | rule | -ant, -ent → -ante, -ente; -ible, -able; The English j sound | |
+| 4 | rule | Verbs from -ation words; A pronoun on the end of a "to" form | yes |
+| 4 | rule | -ion → -ión; -tion → -ción; Two verbs together | |
+| 4 | expression | quiero | |
+| 4 | word | firmar; me | |
+| 5 | rule | -ence, -ance → -encia, -ancia | |
+| 5 | word | yo; te; lo; pero | |
+| 6 | rule | Silent h | |
+| 6 | expression | intento; voy | |
+| 6 | word | ahora; visitar | |
+| 7 | rule | voy a + "to" form | yes |
+| 7 | rule | a after a verb of movement | |
+| 7 | expression | te quiero | |
+| 7 | word | mostrar; intentar; pasar; ver; algo; los | |
+| 8 | rule | Yes or no questions | |
+| 8 | expression | quiere; por qué; debo | |
+| 8 | word | la, las; venir; la casa; a | |
+| 9 | word | saber; sí, si; explicar | |
+| 10 | rule | -o for "I" | yes |
+| 10 | rule | The present for the future; -tain → -tener | |
+| 10 | expression | tengo, vengo | yes |
+| 10 | expression | más tarde | |
+| 10 | word | comer; tarde; mañana; con; tener | |
+| 11 | rule | -ar verbs: -a, -an, -as; A pronoun before a changed verb | yes |
+| 11 | word | hablar; mucho | |
+| 12 | rule | -er and -ir verbs: -e, -en | yes |
+| 12 | rule | Two pronouns before a verb; -ity → -idad | |
+| 12 | word | vender; nos; las casas; persona; claro | |
+| 13 | rule | -er and -ir verbs: -es; -ary → -ario | |
+| 13 | expression | puedo, puede, puedes | yes |
+| 13 | word | hacer; qué; comprar; llegar; esperar | |
+| 14 | rule | tengo que + "to" form | yes |
+| 14 | rule | -pose → -poner | |
+| 14 | expression | sé; salgo, pongo; tiene, viene | |
+| 14 | word | él, ella; salir; cuándo; poner | |
 
 ## Appendix B: Draft map for later tracks
 

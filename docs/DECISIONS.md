@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — A rule starts where the student first applies it to a new word
+**Decision:** If an example comes earlier, it is a separate `expression`. `intento` is one at 6, and the
+`-o` rule starts at 10. The lexicon has only words the course says, plus forms made by taught rules.
+**Rationale:** Dating a rule from its first example unlocked dozens of verb forms that learners had no way
+to build yet. Limiting the words gives up some variety, but every sentence stays within what was heard.
+More can be added later without changing anything saved.
+
+---
+
 ## 2026-12-21 — Constructions are compared in both directions
 **Decision:** The checker fails an answer that lists a recognized construction its words don't show, as
 well as one that leaves a construction out. It also refuses an infinitive after a complete expression.

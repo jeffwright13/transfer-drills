@@ -29,6 +29,7 @@ Needs Node.js 22.12 or later, and Python 3 for the local server.
 npm install             # also turns on the commit hook
 npm test                # run the tests once
 npm run test:coverage   # what CI runs
+npm run check:content   # check the concepts, words and exercises in data/
 npm run serve           # http://localhost:8000, this computer only
 ```
 
