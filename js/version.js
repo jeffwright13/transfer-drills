@@ -12,7 +12,7 @@ export async function readVersion(fetchFn) {
     const response = await fetchFn('./package.json');
     if (!response.ok) return UNKNOWN_VERSION;
     const { version } = await response.json();
-    return typeof version === 'string' ? `v${version}` : UNKNOWN_VERSION;
+    return typeof version === 'string' && version.trim() ? `v${version}` : UNKNOWN_VERSION;
   } catch {
     return UNKNOWN_VERSION;
   }

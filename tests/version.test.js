@@ -14,6 +14,7 @@ describe('readVersion', () => {
     ['the file is missing', respondWith({}, false)],
     ['there is no version field', respondWith({ name: 'x' })],
     ['the version is not text', respondWith({ version: 3 })],
+    ['the version is blank', respondWith({ version: ' ' })],
     ['the request fails', vi.fn(async () => { throw new Error('offline'); })],
   ])('falls back to the placeholder when %s', async (_reason, fetchFn) => {
     expect(await readVersion(fetchFn)).toBe(UNKNOWN_VERSION);
