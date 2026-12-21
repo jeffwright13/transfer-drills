@@ -362,7 +362,7 @@ the file claims.
 
 ```json
 { "schemaVersion": 1, "id": "…", "name": "…", "createdAt": "…", "lastExportAt": null,
-  "settings": {}, "finishedTrack": 14,
+  "settings": { "sessionLength": 15, "newPerSession": 3, "collectWords": true }, "finishedTrack": 14,
   "concepts": { "expr-puedo": { "step": 2, "due": "2027-01-18", "lastUp": "2027-01-15" } },
   "words": {
     "course": { "mañana:adv": { "seen": 4, "lastSeen": "2027-01-15", "recent": ["ex-0413"],

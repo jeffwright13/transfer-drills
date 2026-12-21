@@ -34,6 +34,8 @@ describe('refused files', () => {
     ['text that is not JSON', 'hello', 'not-a-backup'],
     ['JSON that is not an object', 'null', 'not-a-backup'],
     ['another kind of file', '{"schema":"something-else"}', 'not-a-backup'],
+    ['a format without a number', '{"schema":"transfer-drills-profile-v"}', 'not-a-backup'],
+    ['format 0', '{"schema":"transfer-drills-profile-v0"}', 'not-a-backup'],
     ['a newer file format', edited((f) => { f.schema = 'transfer-drills-profile-v2'; }), 'newer'],
     ['a newer profile', edited((f) => { f.profile.schemaVersion = 2; }), 'newer'],
     ['a damaged profile', edited((f) => { f.profile.answers[0][3] = 9; }), 'damaged'],

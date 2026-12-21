@@ -51,7 +51,7 @@ export function createStore({ storage, makeId }) {
 
   function list() {
     const keys = Array.from({ length: storage.length }, (_empty, position) => storage.key(position));
-    const found = keys.filter((key) => key.startsWith(PROFILE_PREFIX)).map((key) => {
+    const found = keys.filter((key) => key?.startsWith(PROFILE_PREFIX)).map((key) => {
       const id = key.slice(PROFILE_PREFIX.length);
       const { status, profile } = load(id);
       return { id, status, name: profile?.name, finishedTrack: profile?.finishedTrack };
@@ -80,7 +80,12 @@ export function createStore({ storage, makeId }) {
       ...load(id),
       ownerKey,
       isOwner,
-      save: (profile) => (isOwner() ? writeProfile(profile) : { ok: false, reason: 'not-owner' }),
+      save(profile) {
+        if (!isOwner()) return { ok: false, reason: 'not-owner' };
+        // Saving uses the id inside the profile, so a mix-up here would overwrite somebody else's data.
+        if (profile.id !== id) return { ok: false, reason: 'invalid', detail: 'this is a different profile' };
+        return writeProfile(profile);
+      },
     };
   }
 

@@ -2,6 +2,7 @@ import { readProfile, uniqueName } from './profile.js';
 
 const SCHEMA_PREFIX = 'transfer-drills-profile-v';
 const SCHEMA_VERSION = 1;
+const SCHEMA = new RegExp(`^${SCHEMA_PREFIX}([1-9]\\d*)$`);
 
 /**
  * @param {object} profile
@@ -36,11 +37,9 @@ export function importProfile(text, { id, takenNames }) {
   } catch {
     return { ok: false, reason: 'not-a-backup' };
   }
-  const version = typeof file?.schema === 'string' && file.schema.startsWith(SCHEMA_PREFIX)
-    ? Number(file.schema.slice(SCHEMA_PREFIX.length))
-    : NaN;
-  if (!Number.isInteger(version)) return { ok: false, reason: 'not-a-backup' };
-  if (version > SCHEMA_VERSION) return { ok: false, reason: 'newer' };
+  const [, version] = SCHEMA.exec(file?.schema) ?? [];
+  if (version === undefined) return { ok: false, reason: 'not-a-backup' };
+  if (Number(version) > SCHEMA_VERSION) return { ok: false, reason: 'newer' };
 
   const result = readProfile({ ...file.profile, id });
   if (result.status === 'newer') return { ok: false, reason: 'newer' };

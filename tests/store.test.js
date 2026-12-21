@@ -35,6 +35,12 @@ describe('reading', () => {
     expect(storage.getItem('td_profile_p1')).toBe('{not json');
   });
 
+  it('copes with another tab removing data while it lists', () => {
+    const { store, storage } = setUp();
+    storage.key = () => null;
+    expect(store.list()).toEqual([]);
+  });
+
   it('says when a profile is missing', () => expect(setUp().store.load('nope').status).toBe('missing'));
 
   it('treats a profile stored under the wrong id as unreadable', () => {
@@ -63,6 +69,14 @@ describe('saving', () => {
     expect(store.open('p1').save({ ...fullProfile(), finishedTrack: 0 })).toMatchObject({ ok: false, reason: 'invalid' });
     expect(store.add({ ...fullProfile(), id: 'p2', name: '' })).toMatchObject({ ok: false, reason: 'invalid' });
     expect(store.load('p1').profile).toEqual(fullProfile());
+  });
+
+  it('refuses to save a different profile through an open one', () => {
+    const { store } = setUp();
+    store.add({ ...fullProfile(), id: 'p2', name: 'Eva' });
+    const session = store.open('p1');
+    expect(session.save({ ...fullProfile(), id: 'p2' })).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(store.load('p2').profile.name).toBe('Eva');
   });
 
   it.each([['QuotaExceededError', 'full'], ['SecurityError', 'failed']])('reports %s as "%s" and keeps the old data', (name, reason) => {
