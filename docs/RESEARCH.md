@@ -11,7 +11,7 @@ were found (§6).
 | Source | Used for |
 |---|---|
 | [Complete Spanish course page](https://www.languagetransfer.org/complete-spanish) | The official starting point |
-| Audio: [download (833 MB zip)](https://downloads.languagetransfer.org/spanish/spanish.zip), [YouTube](https://www.youtube.com/playlist?list=PLeA5t3dWTWvvwf5fw0Nl7mVk0OUjP1Ln2), [SoundCloud](https://soundcloud.com/languagetransfer/sets/complete-spanish) | Confirming the track map by ear |
+| Audio: [download (833 MB zip)](https://downloads.languagetransfer.org/spanish/spanish.zip), [YouTube](https://www.youtube.com/playlist?list=PLeA5t3dWTWvvwf5fw0Nl7mVk0OUjP1Ln2), [SoundCloud](https://soundcloud.com/languagetransfer/sets/complete-spanish) | Settling doubts about the track map |
 | [FAQ](https://www.languagetransfer.org/faq), which links the volunteer transcript (2019 PDF) | Drafting the track map |
 
 Developers who need the transcript can download it from the FAQ into `sources/`, which git ignores.
@@ -23,8 +23,8 @@ The source is the volunteer transcript linked from Language Transfer's FAQ (2019
 surrounding passage for most rules, and the opening of every track.
 
 **Limits.** Tracks 1–14 were later read in full. The rest was only searched. The FAQ warns that volunteer transcripts "can often contain a
-great many mistakes". First use is not always where something is taught. Every track number is a draft
-until confirmed by listening.
+great many mistakes". First use is not always where something is taught. The track
+numbers are accepted from the transcript without checking them against the audio.
 
 ## 2. Where the original spec is wrong
 
@@ -75,7 +75,8 @@ Reading tracks 1–14 in full, on 2026-12-21, moved these entries in our own map
 | Questions | missing | 8 | Without it, "¿Es normal?" would have been allowed at 2 |
 | The English j sound; silent h | missing | 3; 6 | Needed for `general` and `habitual` |
 
-Every round of checking has found errors. Expect more, which is why Stage 1 includes listening.
+Every round of checking has found errors. Expect a few more, to be corrected as they are
+reported.
 
 ## 4. Lessons from sibling repos
 

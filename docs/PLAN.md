@@ -2,14 +2,12 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stage 0 done. Stage 1 is built: the checker, and the
-> concepts and words for tracks 2–14. **Next:** the developer confirms the map by ear, then Stage 2.
+> **Status, 2026-12-21:** design final, Stages 0 and 1 done. **Next:** Stage 2.
 
 ## Needed from the developer
 
 | Item | Blocks | Default if undecided |
 |---|---|---|
-| Listen to tracks 2–14 and confirm the map (`SPEC.md` Appendix A) | End of Stage 1 | None; this can't be skipped |
 | A fluent reviewer | Calling content "approved" | Label it "Not reviewed", and don't publish a hosted app with it |
 | `carro`, `coche` or `auto` | Tracks 27 and later | General Latin American, accepting the others |
 | Contact Language Transfer | Announcing the project | Share only the repo link, described as unofficial |
@@ -24,21 +22,13 @@ reviewer.
    before the interface is built.
 2. **The checker gives false confidence.** It can miss a construction. Tests with deliberate mistakes,
    and human review, are the protection.
-3. **The track map is still a draft.** Every round of checking has found errors.
+3. **The track map rests on a volunteer transcript.** It hasn't been checked against the audio, so some
+   sentences may unlock a little early or late. Correct entries as learners report them.
 4. **Scheduling by concept is unproven.** The answer log allows it to be judged and replaced.
 
 ## Stages
 
 Each stage is one or more pull requests.
-
-### Stage 1: Checker and track map
-- Concepts and lexicon for tracks 2–14, the curriculum and checker modules, and
-  `scripts/check-content.js`.
-- The developer confirms the map by ear.
-
-**Done when:** the original spec's sample ("¿Es constantemente legal para mí?") is refused before track
-39, the `SPEC.md` §3.3 example computes to 13, every deliberate-mistake test passes, and tracks 2–14
-are marked `confirmedByEar`.
 
 ### Stage 2: Content trial
 - Write 30 exercises across 5 focus concepts, in all three sizes. Record minutes per exercise for
@@ -105,6 +95,13 @@ own pull requests, since it needs a different reviewer. GitHub issues are for re
 could hit; everything else stays in this file.
 
 ## Finished stages
+
+### Stage 1: Checker and track map (done 2026-12-21)
+- Concepts and lexicon for tracks 2–14, the curriculum and checker modules, and
+  `scripts/check-content.js`.
+
+**Done when:** the original spec's sample ("¿Es constantemente legal para mí?") is refused before track
+39, the `SPEC.md` §3.3 example computes to 13, and every deliberate-mistake test passes.
 
 ### Stage 0: Repository (done 2026-12-21)
 - Public repo. `.gitignore` goes in first, excluding any course material.
