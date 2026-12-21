@@ -11,7 +11,7 @@ becomes available with the rule that makes it. For example, *exagerar* unlocks a
 turn "-ation" words into verbs (exaggeration → *exageración* → *exagerar*), although the course first says it in
 track 11.
 
-> **Status: early development.** It works if you run it yourself, with 30 sentences
+> **Status: early development.** It works if you run it yourself, with 69 sentences
 > that a fluent speaker hasn't reviewed yet. The design is in [`docs/`](docs/), and [`docs/PLAN.md`](docs/PLAN.md) shows what comes next.
 
 **This is an unofficial project.** It isn't affiliated with or endorsed by Language Transfer, and it

@@ -71,7 +71,7 @@ describe('examples', () => {
 
   it('lists the same form first, then other forms of the word', () => {
     const examples = find('vender:pres.3p');
-    expect(examples.map(({ es }) => es)).toEqual(['¿Por qué venden la casa?', 'Lo vende, pero no quiero comprarlo.']);
+    expect(examples.map(({ es }) => es)).toEqual(['¿Por qué venden la casa?', 'Lo vende, pero no quiero comprarlo.', 'Vendo la casa.']);
     expect(examples[0].en).toBeTruthy();
   });
 

@@ -1,6 +1,6 @@
 # transfer-drills: Feature Spec
 
-_Living document. These exist: the checker (§3.4), the concepts and words for tracks 2–14, 30 trial exercises,
+_Living document. These exist: the checker (§3.4), the concepts and words for tracks 2–14, 69 exercises,
 scheduling and practice (§5.1 to §5.4), backup and storage (§8, §9), and the screens marked in §10. The rest is
 the intended design. Reasons are in `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
