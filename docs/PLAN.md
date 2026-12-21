@@ -2,7 +2,7 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final. Stage 0 is in review. **Next:** Stage 1.
+> **Status, 2026-12-21:** design final, Stage 0 done. **Next:** Stage 1.
 
 ## Needed from the developer
 

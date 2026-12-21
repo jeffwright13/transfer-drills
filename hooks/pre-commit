@@ -1,6 +1,19 @@
 #!/bin/sh
 # Block the commit if the tests fail. Installed by the "prepare" script in package.json.
-echo "pre-commit: running npm test..."
+# Tests run on a temporary copy of the staged files, so unstaged edits can't change the result.
+repo=$(git rev-parse --show-toplevel) || exit 1
+snapshot=$(mktemp -d) || exit 1
+trap 'rm -rf "$snapshot"' EXIT
+snapshot=$(cd "$snapshot" && pwd -P)
+
+cd "$repo" || exit 1
+git checkout-index --all --prefix="$snapshot/" || exit 1
+ln -s "$repo/node_modules" "$snapshot/node_modules"
+
+echo "pre-commit: running npm test on the staged files..."
+cd "$snapshot" || exit 1
+# Git points these at the real repo while a hook runs; the tests must not see them.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 if ! npm test --silent; then
   echo "pre-commit: tests failed; commit blocked." >&2
   exit 1
