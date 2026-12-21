@@ -29,6 +29,7 @@ describe('findContentProblems', () => {
     ['a listed file that does not exist', { version: { contentVersion: 1, exerciseFiles: ['a.json', 'b.json'] } }, /"b.json" is listed/],
     ['a file that is not listed', { version: { contentVersion: 1, exerciseFiles: [] } }, /"a.json" is not listed/],
     ['a bad content version', { version: { contentVersion: '1', exerciseFiles: ['a.json'] } }, /contentVersion/],
+    ['a missing exercise file list', { version: { contentVersion: 1 } }, /exerciseFiles must be a list/],
     ['an alias to an unknown concept', { aliases: { old: ['nope'] } }, /alias "old"/],
     ['an alias for an id still in use', { aliases: { 'al-words': ['ant-ente'] } }, /still in use/],
     ['an alias that is not a list', { aliases: { old: 'al-words' } }, /alias "old"/],

@@ -161,7 +161,8 @@ so they can be refused. Each later content block adds its own before any sentenc
 
 The checker looks for these by concept id, so the ids are fixed: `inf-after-verb`, `pron-before-verb`,
 `two-prons-before-verb`, `pron-on-infinitive`, `two-prons-on-infinitive` and `question`. An infinitive counts as
-following a verb if only adverbs or subject pronouns stand between them.
+following a verb if only adverbs or subject pronouns stand between them. After a verb of movement the
+linking `a` (`a:link`) stands between them instead, and brings its own concept, `motion-a`.
 
 **What it can't do:** recognize every construction, or judge whether the Spanish is natural, the English
 matches, or `ser` or `estar` is right. Those depend on review.
@@ -453,7 +454,7 @@ concepts proposed for scheduling first; the rest support them.
 | 7 | rule | a after a verb of movement | |
 | 7 | expression | te quiero | |
 | 7 | word | mostrar; intentar; pasar; ver; algo; los | |
-| 8 | rule | Yes or no questions | |
+| 8 | rule | Questions | |
 | 8 | expression | quiere; por qué; debo | |
 | 8 | word | la, las; venir; la casa; a | |
 | 9 | word | saber; sí, si; explicar | |

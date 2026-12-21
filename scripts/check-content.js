@@ -48,6 +48,7 @@ export function findContentProblems({ concepts, lexicon, aliases, version, exerc
 function findVersionProblems({ contentVersion, exerciseFiles }, present) {
   const problems = [];
   if (!Number.isInteger(contentVersion)) problems.push('version.json: contentVersion must be a whole number');
+  if (!Array.isArray(exerciseFiles)) return [...problems, 'version.json: exerciseFiles must be a list'];
   for (const name of exerciseFiles) {
     if (!present.includes(name)) problems.push(`version.json: "${name}" is listed but does not exist`);
   }

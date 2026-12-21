@@ -72,7 +72,7 @@ Reading tracks 1–14 in full, on 2026-12-21, moved these entries in our own map
 | `-es` for informal "you" | 12 | 13 | Described at 12, first produced at 13 (`haces`) |
 | `te quiero` | 4 | 7 | Given at 4, first asked of the student at 7 |
 | `voy` alone, before `voy a` | missing | 6 | |
-| Yes or no questions | missing | 8 | Without it, "¿Es normal?" would have been allowed at 2 |
+| Questions | missing | 8 | Without it, "¿Es normal?" would have been allowed at 2 |
 | The English j sound; silent h | missing | 3; 6 | Needed for `general` and `habitual` |
 
 Every round of checking has found errors. Expect more, which is why Stage 1 includes listening.
