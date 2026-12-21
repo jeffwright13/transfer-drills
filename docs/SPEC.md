@@ -1,6 +1,6 @@
 # transfer-drills: Feature Spec
 
-_Living document. Nothing is built yet, so this describes the intended design. Reasons are in
+_Living document. Only the checker (§3.4) is built; the rest is the intended design. Reasons are in
 `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
 ## 1. Terms
@@ -125,11 +125,23 @@ track of each answer and a list of problems. It fails an exercise when:
 2. in any answer, **the sentence rebuilt from `words` doesn't match `es`**. Capitals and punctuation are
    ignored, but accents are not, so `hablo` can't pass as `habló`;
 3. a concept id is unknown;
-4. in any answer, a recognized construction is present but that answer doesn't list it;
+4. in any answer, a recognized construction is present but that answer doesn't list it, or is listed but
+   not present;
 5. a step's Spanish isn't in the main answer;
 6. the focus or a step's concept isn't used by the main answer. For a word with several routes, a
    concept from any of its routes counts as used;
-7. no step has the focus as its concept, since the learner needs that button after a miss.
+7. no step has the focus as its concept, since the learner needs that button after a miss;
+8. separate object pronouns aren't right before a conjugated verb, pronouns are attached to something
+   other than an infinitive, or there are more than two together;
+9. an infinitive follows an entry of type `expression`. Those are complete as they stand, so `te quiero`
+   plus `ver` can't pass as track 4 when it is really a pronoun before a verb. Phrases that do take an
+   infinitive, such as `voy a` and `tengo que`, are entered as type `verb`, and question words such as
+   `por qué` as type `question`.
+
+If any word or concept is unknown, there is no track, so the exercise can't be shown.
+
+A word whose spelling has another meaning in the lexicon (`como`) isn't a mistake, but the checker lists
+it so the reviewer can confirm the meaning.
 
 **An answer's track** is the highest among its words (each by its earliest route) and its listed
 concepts. The main answer also counts the focus and the steps' concepts. So an exercise that uses
@@ -144,6 +156,10 @@ pronouns attached to them.
 Constructions recognized for tracks 2–14: an infinitive after another verb, a pronoun before a verb, a
 pronoun attached to an infinitive, and two pronouns together. Two attached pronouns are recognized too,
 so they can be refused. Each later content block adds its own before any sentences are written.
+
+The checker looks for these by concept id, so the ids are fixed: `inf-after-verb`, `pron-before-verb`,
+`two-prons-before-verb`, `pron-on-infinitive` and `two-prons-on-infinitive`. An infinitive counts as
+following a verb if only adverbs or subject pronouns stand between them.
 
 **What it can't do:** recognize every construction, or judge whether the Spanish is natural, the English
 matches, or `ser` or `estar` is right. Those depend on review.
@@ -386,7 +402,7 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
 index.html
 css/            pico.min.css (kept in the repo), main.css
 data/           concepts, lexicon, aliases, version, exercises/
-js/core/        curriculum, lexicon, checker, scheduler, session, answer
+js/core/        text, curriculum, lexicon, checker, scheduler, session, answer
 js/storage/     store, profiles, words, backup
 js/ui/          one module per screen
 js/app.js       startup and navigation
