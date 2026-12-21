@@ -187,6 +187,7 @@ describe('practice', () => {
     press('1');
     expect(text()).toContain('Which part went wrong?');
     expect(document.activeElement.textContent).toContain('Voy a');
+    expect(text()).not.toContain('Select a word'); // selecting a part grades it here
     expect(document.querySelectorAll('li')).toHaveLength(0); // the parts are the buttons now, not listed twice
     expect(saved().answers).toHaveLength(1);
     part('venderlo').click();

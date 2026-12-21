@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { indexById } from '../js/core/curriculum.js';
 import { describeWord, examplesOfConcept, examplesOfWord, splitAnswer } from '../js/core/drilldown.js';
 import { createCatalog } from '../js/core/session.js';
+import { CONCEPTS, LEXICON } from './fixtures/content.js';
 import { loadContent } from '../scripts/check-content.js';
 
 const raw = loadContent('data');
@@ -85,6 +86,21 @@ describe('examples', () => {
     expect(ids(find('no:adv', 14, ids(all))).some((id) => ids(all).includes(id))).toBe(false);
     const allowed = catalogAt(7).items;
     expect(find('no:adv', 7).every(({ id }) => allowed.has(id))).toBe(true);
+  });
+
+  it('counts a word as using a rule only once that explanation of it is reached', () => {
+    // "quiere" is an expression at track 8. The rules behind it, including "pres-e-en" (12), need track 15.
+    const invented = { concepts: indexById(CONCEPTS), lexicon: indexById(LEXICON) };
+    const exercise = {
+      id: 'q', size: 'word', prompt: 'he wants', focus: 'expr-quiere',
+      answers: [{ es: 'quiere', words: ['querer:pres.3s'], concepts: [] }],
+      steps: [{ es: 'quiere', en: 'he wants', concept: 'expr-quiere' }],
+    };
+    const usingAt = (track) => examplesOfConcept('pres-e-en', {
+      catalog: createCatalog([exercise], invented, track), lexicon: invented.lexicon, hidden: [],
+    });
+    expect(usingAt(14)).toEqual([]);
+    expect(ids(usingAt(15))).toEqual(['q']);
   });
 
   it('finds sentences that use a concept in any way', () => {

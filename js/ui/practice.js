@@ -43,7 +43,7 @@ function answer({ exercise, phase, splitWords, onWord, onPart }) {
     others.length > 0 && el('p', {}, 'Also: ', others.map((other, position) => [position > 0 && ' / ', el('span', { lang: 'es' }, words(other))])),
     phase === 'answer' && el('ul', {}, steps.map(({ es, en, concept }) => el('li', {},
       el('strong', { lang: 'es' }, opener(es, () => onPart(es, concept))), `: ${en}`))),
-    el('p', {}, el('small', {}, 'Select a word or part to see more.')),
+    phase === 'answer' && el('p', {}, el('small', {}, 'Select a word or part to see more.')),
     el('p', {}, el('small', {}, `Track ${track}`)));
 }
 

@@ -88,7 +88,9 @@ export function examplesOfWord(word, { catalog, lexicon, hidden }) {
 
 /** Other sentences that use a concept, whether as the focus, in a build step, or in one of their words. */
 export function examplesOfConcept(conceptId, { catalog, lexicon, hidden }) {
-  const inWords = (words) => entriesIn(words).some((entryId) => lexicon.get(entryId).needs.flat().includes(conceptId));
+  const isReached = (route) => route.every((id) => catalog.trackOf(id) <= catalog.finishedTrack);
+  const inWords = (words) => entriesIn(words)
+    .some((entryId) => lexicon.get(entryId).needs.some((route) => route.includes(conceptId) && isReached(route)));
   return findAnswers(catalog, hidden, ({ words, concepts }, { focus, steps }, isMain) => concepts.includes(conceptId)
     || (isMain && (focus === conceptId || steps.some(({ concept }) => concept === conceptId))) || inWords(words))
     .slice(0, MAX_EXAMPLES);

@@ -33,7 +33,7 @@ export function createCatalog(exercises, content, finishedTrack) {
     byFocus.set(exercise.focus, [...(byFocus.get(exercise.focus) ?? []), exercise.id]);
   }
   const trackOf = (conceptId) => content.concepts.get(conceptId).track;
-  return { items, byFocus, trackOf };
+  return { items, byFocus, trackOf, finishedTrack };
 }
 
 /** Scheduled concepts due today or earlier that can be practised now, most overdue first. */
