@@ -2,8 +2,8 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 3 are done.
-> **Next:** the preview, step 4.
+> **Status, 2026-12-21:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 4 are done, and the
+> preview is online. **Next:** drill-downs, step 5.
 
 ## Needed from the developer
 
@@ -38,20 +38,23 @@ One pull request or more per step:
 1. ~~Profiles, saving, backup and import, in that order, so nothing is saved that can't be backed up.~~ Done.
 2. ~~The scheduler and session builder.~~ Done.
 3. ~~The Practice screen, with profile setup and the GitHub report link.~~ Done.
-4. **Preview, `v0.2.0`:** publish to GitHub Pages from a workflow that runs after the tests pass on `main`,
+4. ~~**Preview, `v0.2.0`:** publish to GitHub Pages from a workflow that runs after the tests pass on `main`,
    and copies only the files the app needs. It shows a "sentences not yet reviewed" banner, asks search
-   engines not to list it, and isn't announced.
-5. The Home, Concepts, Examples and Words screens.
-6. 50–75 exercises, at least four per scheduled concept.
-7. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
+   engines not to list it, and isn't announced.~~ Done.
+5. **Drill-downs** (`SPEC.md` §5.6): words and parts first, then common mistakes.
+6. The Home, Concepts, Examples and Words screens.
+7. **Exports** (`SPEC.md` §8): sentences and words as TSV and JSON, then as an Anki deck (`.apkg`). Done when
+   each imports into real Anki, and importing a second time updates the cards without duplicates or lost history.
+8. 50–75 exercises, at least four per scheduled concept.
+9. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
 
 The developer uses the preview before anyone is asked to review.
 
 **Done when:** the developer has used it for two weeks and it has launched. Then review intervals, session
 length and first-showing results, and decide whether to extend the content.
 
-### Stage 4: Typing and exports
-Typing with answer checking; word list, Anki and listening files.
+### Stage 4: Typing and more files
+Typing with answer checking; importing word lists; listening files.
 
 ### Stage 5: More of the course
 - Tracks 15–28, then 29–45, 46–68 and 69–90. Each block follows the same order: confirm the map,

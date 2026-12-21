@@ -293,11 +293,27 @@ A setting adds a text box, with buttons for `á é í ó ú ü ñ ¿ ¡`.
 - The last row avoids saying "wrong", because the list of answers may be incomplete. **My answer should
   count** opens the report form (§3.7), with what they typed filled in. The learner can override any suggestion.
 
+### 5.6 Drill-downs
+
+Not built yet. After **Reveal**, the learner can open more detail without leaving the prompt or changing the grade.
+
+| Opened from | Shown |
+|---|---|
+| A word in the answer | Its meaning and form here, its dictionary form, and the concepts it uses with their tracks |
+| A build step | The concept's title and build note, and other sentences the learner has unlocked that use it |
+| **Common mistakes**, under a build step | Typical wrong versions, and why each is wrong |
+
+- Words and build steps use what `lexicon.json` and `concepts.json` already hold. Common mistakes are new text,
+  written for each rule and reviewed by a fluent person like the exercises.
+- Everything is written in advance. The app can't explain an arbitrary answer, which would need an AI service.
+- Nothing shown may depend on a later track than the learner has finished.
+- It works by keyboard and at 360 px wide.
+
 ## 6. Examples
 
 Lists material without a session. Choose a concept or track range, a size (words, phrases, sentences)
-and a number, then **Show examples**. The Spanish starts hidden. The list can be practised or, from
-Stage 4, exported. When fewer exist than requested, it says so.
+and a number, then **Show examples**. The Spanish starts hidden. The list can be practised or
+exported (§8). When fewer exist than requested, it says so.
 
 ## 7. Words
 
@@ -321,8 +337,10 @@ sentence.
 | Format | Direction | Contents | Stage |
 |---|---|---|---|
 | Profile backup (`.json`) | Both | Everything for one profile | First release |
-| Word list (`.csv`, `.tsv`) | Both | `spanish, english, type, gender, note` | 4 |
-| Anki (`.txt`, tab-separated) | Out | English, Spanish, build, tags | 4 |
+| Sentences or words (`.tsv`) | Out | Tab-separated, ready for Anki's text import | First release |
+| Sentences or words (`.json`) | Out | The same rows, for other programs | First release |
+| Anki deck (`.apkg`) | Out | The same rows, as cards that need no setup in Anki | First release |
+| Word list (`.csv`, `.tsv`) | In | `spanish, english, type, gender, note` | 4 |
 | Listening (`.txt`) | Out | apg-web's `phrase; seconds` lines | 4 |
 | Drill pack (`.json`) | Both | A set of exercises | 5 |
 
@@ -341,6 +359,22 @@ sentence.
   one write, so a failed import leaves nothing behind.
 - After 14 days of use without an export, the home screen shows one dismissible reminder. Clearing site
   data erases everything, and some browsers clear it after long disuse.
+
+**Sentences and words** (not built yet). The learner exports a list from the Examples or Words screen, so only
+unlocked material can be included.
+
+- Sentence columns: id, English, cues, Spanish, alternatives, build steps, track, tags. Word columns: id,
+  Spanish, English, type, track, tags. All three formats have the same content.
+- The id comes first, and is also the note's permanent identifier in the `.apkg`, so that importing a newer
+  export updates cards and keeps their review history instead of adding duplicates.
+- Sentences no fluent person has approved are tagged `not-reviewed`, because a deck outlives later corrections.
+- TSV is UTF-8. Tabs and line breaks inside a field become spaces. It starts with Anki's `#` header lines,
+  which name the separator and columns.
+- The `.apkg` has one card per row, English to Spanish, in the deck `transfer-drills`. Text is escaped,
+  because Anki treats fields as HTML.
+- An `.apkg` is a zip file holding an SQLite database. `sql.js` and `JSZip` create it in the browser. Both are kept in
+  the repo and loaded only when a deck is exported, since `sql.js` is about 700 KB.
+- An export holds no profile name, answers or schedule. The profile backup is separate.
 
 **Listening** writes the English with a pause to answer, then the Spanish:
 
@@ -457,7 +491,7 @@ js/storage/     profile, store, lock, backup
 js/ui/          app.js (navigation and actions), one module per screen, report links, DOM helpers
 js/content.js   loads data/
 js/app.js       startup: connects the browser's features to js/ui/app.js
-scripts/        check-content.js (runs the checker over data/)
+scripts/        check-content.js (runs the checker over data/), build-site.sh (the files to publish)
 tools/          Python: transcript search, lexicon drafts, coverage report
 tests/          <module>.test.js; tests/python/ for tools
 hooks/          pre-commit
