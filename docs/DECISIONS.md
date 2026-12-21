@@ -11,6 +11,17 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Export TSV, JSON and Anki decks in the first release
+**Decision:** Sentences and words can be exported as TSV, JSON and `.apkg`. This replaces the Stage 4 plan of
+a text file only. The approach follows the developer's earlier Anki projects: `sql.js` and `JSZip` in the
+browser, and a note identifier worked out from a permanent id.
+**Rationale:** Many learners already use Anki, and an `.apkg` needs no setup there. Two things differ from
+the earlier code: the libraries are kept in the repo, because this app makes no requests to other sites, and
+the checksum is Anki's own (from SHA-1 of the first field) without a uniqueness rule, so that two notes can't
+collide and stop an export.
+
+---
+
 ## 2026-12-21 — A miss can be "Something else / not sure", which counts against the focus
 **Decision:** The parts offered after a miss also name the rule they use, and there is one more choice for
 mistakes that match none of them. It is logged as an ordinary miss of the focus. There is no box to type a reason.

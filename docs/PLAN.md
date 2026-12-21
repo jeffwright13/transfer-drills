@@ -43,16 +43,18 @@ One pull request or more per step:
    engines not to list it, and isn't announced.
 5. **Drill-downs** (`SPEC.md` §5.6): words and parts first, then common mistakes.
 6. The Home, Concepts, Examples and Words screens.
-7. 50–75 exercises, at least four per scheduled concept.
-8. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
+7. **Exports** (`SPEC.md` §8): sentences and words as TSV and JSON, then as an Anki deck (`.apkg`). Done when
+   each imports into real Anki, and importing a second time updates the cards without duplicates or lost history.
+8. 50–75 exercises, at least four per scheduled concept.
+9. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
 
 The developer uses the preview before anyone is asked to review.
 
 **Done when:** the developer has used it for two weeks and it has launched. Then review intervals, session
 length and first-showing results, and decide whether to extend the content.
 
-### Stage 4: Typing and exports
-Typing with answer checking; word list, Anki and listening files.
+### Stage 4: Typing and more files
+Typing with answer checking; importing word lists; listening files.
 
 ### Stage 5: More of the course
 - Tracks 15–28, then 29–45, 46–68 and 69–90. Each block follows the same order: confirm the map,
