@@ -6,6 +6,11 @@ You say which track you've finished. The app gives you English sentences to buil
 what the course has taught up to that point, and shows how each one is put together. Practice is
 spaced out over days, and a concept comes back in different sentences where possible.
 
+**Some words appear before the course says them.** The course teaches you to build words from rules, so a word
+becomes available with the rule that makes it. For example, *exagerar* unlocks at track 4, where you learn to
+turn "-ation" words into verbs (exaggeration → *exageración* → *exagerar*), although the course first says it in
+track 11.
+
 > **Status: early development.** It works if you run it yourself, with 30 sentences
 > that a fluent speaker hasn't reviewed yet. The design is in [`docs/`](docs/), and [`docs/PLAN.md`](docs/PLAN.md) shows what comes next.
 
