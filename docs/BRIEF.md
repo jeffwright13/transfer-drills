@@ -25,7 +25,7 @@ sentences, and they use words and tenses the learner hasn't met.
 ## Who it's for
 
 Learners working through *Complete Spanish*, or reviewing it. The developer is the first user. The app
-will be public on GitHub Pages, free and without sign-up. The source is public from the start, and local profiles let several people share one browser.
+will be public on GitHub Pages, after a preview for testing and review, free and without sign-up. The source is public from the start, and local profiles let several people share one browser.
 
 ## Core loop
 

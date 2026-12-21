@@ -173,7 +173,7 @@ matches, or `ser` or `estar` is right. Those depend on review.
 ### 3.5 Review
 
 `draft` → `checked` (passed the checker) → `approved` (accepted by a fluent person). Published content
-includes only `approved` exercises, and each must say who approved it and when. During private use, `checked` exercises may be included, labelled
+includes only `approved` exercises from the public launch, and each must say who approved it and when. In the preview, `checked` exercises may be included, labelled
 "Not reviewed". Editing an approved exercise returns it to `draft`.
 
 ### 3.6 Which words are included
@@ -389,7 +389,7 @@ either list. Unstarring a word keeps its card, so starring it again resumes.
 
 **Rebuilding.** Schedules are always the result of replaying `answers` on top of `base`. Until rows are
 condensed, `base` is empty. Condensing replays the oldest rows into `base`, sets `through` to the last
-date covered, and adds their grade counts to `totals`, per concept or word.
+date covered, and adds their grade counts to `totals`, per concept or word: `[missed, slow, got it, known]`.
 
 Renamed, split and merged concept ids (`data/aliases.json`) are translated in `base` as well as in
 `answers`. Otherwise progress that has been condensed would be lost.

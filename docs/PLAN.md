@@ -2,20 +2,20 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stages 0 and 1 done. Stage 2: 30 exercises are
-> drafted and pass the checker. **Next:** review them, record the times, and make the Stage 2 decision.
+> **Status, 2026-12-21:** design final, Stages 0 to 2 done. Stage 3 is under way. **Next:** its steps below, in
+> order.
 
 ## Needed from the developer
 
 | Item | Blocks | Default if undecided |
 |---|---|---|
-| A fluent reviewer | Publishing the app | Keep running it locally, with sentences labelled "Not reviewed" |
-| Create the report form (`SPEC.md` §3.7), owned by the developer | Publishing the app | Offer only the GitHub issue form |
+| Try the preview, then find a fluent reviewer | The public launch | Stay on the preview, with its banner |
+| Create the report form (`SPEC.md` §3.7), owned by the developer | Nothing; best before the launch | Offer only the GitHub issue form |
 | `carro`, `coche` or `auto` | Tracks 27 and later | General Latin American, accepting the others |
 | Contact Language Transfer | Announcing the app | Share only the repo link, described as unofficial |
 
-The repo is public. The app goes on GitHub Pages with the first release, and shows only approved
-sentences there. It needs no API key. Until then it is run locally. Fluent speakers among community members are the best chance of finding a
+The repo is public. The app goes on GitHub Pages first as a preview, so that the developer and then
+reviewers can use it, and shows only approved sentences from the public launch. It needs no API key. Fluent speakers among community members are the best chance of finding a
 reviewer.
 
 ## Biggest risks
@@ -32,23 +32,23 @@ reviewer.
 
 Each stage is one or more pull requests.
 
-### Stage 2: Content trial
-- Write 30 exercises across 5 focus concepts, in all three sizes. Record minutes per exercise for
-  writing, annotating and reviewing, and the reasons for rejection.
+### Stage 3: First release
+One pull request or more per step:
 
-**Decision point.** Under about 10 minutes each, continue as planned. Well above that, simplify the
-annotations or settle for fewer tracks before building more. Write the result in `DECISIONS.md`.
+1. Profiles, saving, backup and import, in that order, so nothing is saved that can't be backed up.
+2. The scheduler and session builder.
+3. The Practice screen, with profile setup and the GitHub report link.
+4. **Preview, `v0.2.0`:** publish to GitHub Pages from a workflow that runs after the tests pass on `main`,
+   and copies only the files the app needs. It shows a "sentences not yet reviewed" banner, asks search
+   engines not to list it, and isn't announced.
+5. The Home, Concepts, Examples and Words screens.
+6. 50–75 exercises, at least four per scheduled concept.
+7. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
 
-### Stage 3: First release (0.2.0)
-- Storage, profiles, backup and import, in that order, so nothing is saved that can't be backed up.
-- Scheduler, session builder, and the Practice, Home, Concepts, Examples and Words screens.
-- 50–75 exercises, at least four per scheduled concept. All three sizes are represented.
-- The report link and the GitHub issue form.
-- A workflow that publishes to GitHub Pages after the tests pass on `main`. It publishes only the files the
-  app needs, and only approved exercises.
+The developer uses the preview before anyone is asked to review.
 
-**Done when:** the developer has used it for two weeks. Then review intervals, session length and
-first-showing results, and decide whether to extend the content.
+**Done when:** the developer has used it for two weeks and it has launched. Then review intervals, session
+length and first-showing results, and decide whether to extend the content.
 
 ### Stage 4: Typing and exports
 Typing with answer checking; word list, Anki and listening files.
@@ -89,7 +89,9 @@ cases are, and the review checklist covers the others.
    second tab; from Stage 4, one Anki and one apg-web import.
 3. Docs match the change.
 4. Review comments addressed, and the developer has approved the merge.
-5. `npm version` on a `chore/bump-vX.Y.Z` branch, then a pull request. Push the tag after the merge.
+5. `npm version` on a `chore/bump-vX.Y.Z` branch, then a pull request. Use
+   `--no-git-tag-version`, and tag `main` after the merge: a squash merge leaves a tag made on the branch
+   pointing at a commit that isn't in `main`.
 6. Watch the deploy run, and check the version shown on the live page.
 7. Send a test report from the live page, and check that it arrives with the right sentence.
 
@@ -101,6 +103,15 @@ own pull requests, since it needs a different reviewer. GitHub issues are for re
 could hit; everything else stays in this file.
 
 ## Finished stages
+
+### Stage 2: Content trial (done 2026-12-21)
+- Write 30 exercises across 5 focus concepts, in all three sizes. Record minutes per exercise for
+  writing, annotating and reviewing, and the reasons for rejection.
+
+**Decision point.** Under about 10 minutes each, continue as planned. Well above that, simplify the
+annotations or settle for fewer tracks before building more. Write the result in `DECISIONS.md`.
+
+**Result:** go ahead. See `DECISIONS.md`. Review time was not measured.
 
 ### Stage 1: Checker and track map (done 2026-12-21)
 - Concepts and lexicon for tracks 2–14, the curriculum and checker modules, and

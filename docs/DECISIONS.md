@@ -11,6 +11,24 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Publish a preview before review, and tag at the preview and the launch
+**Decision:** Once the Practice screen works, the app goes on GitHub Pages as an unannounced preview with a
+banner saying its sentences aren't reviewed. That is `v0.2.0`. The public launch, with only approved
+sentences, is `v0.3.0`.
+**Rationale:** The developer wants to use the app before asking anyone to review it, and reviewers need a
+working site too. The risk is that someone finds the preview and learns from a wrong sentence, which the
+banner makes clear.
+
+---
+
+## 2026-12-21 — Content trial: continue as planned
+**Decision:** Keep the exercise format and annotations, and go on to build the app.
+**Rationale:** All 30 trial exercises passed the checker, the developer found them OK, and Devin's review
+changed two. **Not known:** minutes per exercise, which weren't recorded, and how many a fluent reviewer
+would change. If that review is slow or finds many errors, revisit this before writing more.
+
+---
+
 ## 2026-12-21 — Learners report mistakes through a Google Form
 **Decision:** Each answer links to a prefilled form that needs no account. Email is optional, for people
 who want a reply. A GitHub issue form is offered as well. Reports are no longer saved in the profile.
@@ -22,6 +40,7 @@ once its report is closed.
 ---
 
 ## 2026-12-21 — Publish on GitHub Pages with the first release
+**Superseded in part by:** 2026-12-21 — Publish a preview before review, and tag at the preview and the launch
 **Decision:** The first release is hosted on GitHub Pages, with its sentences included and no API key
 needed. Only approved sentences are published.
 **Rationale:** It is free, and a link is the easiest way for learners to try it. Learners often can't tell
