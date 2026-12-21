@@ -477,5 +477,600 @@
       {"es": "invitarlos", "en": "invite them", "concept": "pron-on-infinitive"}
     ],
     "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0031",
+    "size": "sentence",
+    "prompt": "It's legal.",
+    "answers": [
+      {"es": "Es legal.", "words": ["ser:pres.3s", "legal:adj"], "concepts": []}
+    ],
+    "focus": "al-words",
+    "steps": [
+      {"es": "Es", "en": "it's", "concept": "expr-es"},
+      {"es": "legal", "en": "legal, stressed on the end", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0032",
+    "size": "sentence",
+    "prompt": "It isn't natural.",
+    "answers": [
+      {"es": "No es natural.", "words": ["no:adv", "ser:pres.3s", "natural:adj"], "concepts": []}
+    ],
+    "focus": "al-words",
+    "steps": [
+      {"es": "No", "en": "not, before the verb", "concept": "word-no"},
+      {"es": "es", "en": "it's", "concept": "expr-es"},
+      {"es": "natural", "en": "natural, stressed on the end", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0033",
+    "size": "sentence",
+    "prompt": "It isn't illegal.",
+    "answers": [
+      {"es": "No es ilegal.", "words": ["no:adv", "ser:pres.3s", "ilegal:adj"], "concepts": []}
+    ],
+    "focus": "al-words",
+    "steps": [
+      {"es": "No", "en": "not, before the verb", "concept": "word-no"},
+      {"es": "es", "en": "it's", "concept": "expr-es"},
+      {"es": "ilegal", "en": "illegal, stressed on the end; one l", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0034",
+    "size": "sentence",
+    "prompt": "It isn't personal.",
+    "answers": [
+      {"es": "No es personal.", "words": ["no:adv", "ser:pres.3s", "personal:adj"], "concepts": []}
+    ],
+    "focus": "al-words",
+    "steps": [
+      {"es": "No", "en": "not, before the verb", "concept": "word-no"},
+      {"es": "es", "en": "it's", "concept": "expr-es"},
+      {"es": "personal", "en": "personal, stressed on the end", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0035",
+    "size": "sentence",
+    "prompt": "It's legal, but it isn't normal.",
+    "answers": [
+      {"es": "Es legal, pero no es normal.", "words": ["ser:pres.3s", "legal:adj", "pero:conj", "no:adv", "ser:pres.3s", "normal:adj"], "concepts": []}
+    ],
+    "focus": "al-words",
+    "steps": [
+      {"es": "Es legal", "en": "it's legal", "concept": "al-words"},
+      {"es": "pero", "en": "but", "concept": "word-pero"},
+      {"es": "no", "en": "not", "concept": "word-no"},
+      {"es": "es normal", "en": "it's normal", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0036",
+    "size": "sentence",
+    "prompt": "Is it real?",
+    "answers": [
+      {"es": "¿Es real?", "words": ["ser:pres.3s", "real:adj"], "concepts": ["question"]}
+    ],
+    "focus": "al-words",
+    "steps": [
+      {"es": "Es", "en": "is it; the voice makes it a question", "concept": "question"},
+      {"es": "real", "en": "real, stressed on the end", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0037",
+    "size": "word",
+    "prompt": "legally",
+    "answers": [
+      {"es": "legalmente", "words": ["legalmente:adv"], "concepts": []}
+    ],
+    "focus": "ly-mente",
+    "steps": [
+      {"es": "legalmente", "en": "legal + mente", "concept": "ly-mente"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0038",
+    "size": "sentence",
+    "prompt": "It's probably normal.",
+    "answers": [
+      {"es": "Probablemente es normal.", "words": ["probablemente:adv", "ser:pres.3s", "normal:adj"], "concepts": []}
+    ],
+    "focus": "ly-mente",
+    "steps": [
+      {"es": "Probablemente", "en": "probably: probable + mente", "concept": "ly-mente"},
+      {"es": "es", "en": "it's", "concept": "expr-es"},
+      {"es": "normal", "en": "normal", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0039",
+    "size": "sentence",
+    "prompt": "Normally it isn't legal.",
+    "answers": [
+      {"es": "Normalmente no es legal.", "words": ["normalmente:adv", "no:adv", "ser:pres.3s", "legal:adj"], "concepts": []}
+    ],
+    "focus": "ly-mente",
+    "steps": [
+      {"es": "Normalmente", "en": "normally: normal + mente", "concept": "ly-mente"},
+      {"es": "no", "en": "not", "concept": "word-no"},
+      {"es": "es", "en": "it's", "concept": "expr-es"},
+      {"es": "legal", "en": "legal", "concept": "al-words"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0040",
+    "size": "sentence",
+    "prompt": "It's really important.",
+    "answers": [
+      {"es": "Es realmente importante.", "words": ["ser:pres.3s", "realmente:adv", "importante:adj"], "concepts": []}
+    ],
+    "focus": "ly-mente",
+    "steps": [
+      {"es": "Es", "en": "it's", "concept": "expr-es"},
+      {"es": "realmente", "en": "really: real + mente", "concept": "ly-mente"},
+      {"es": "importante", "en": "important, plus an e", "concept": "ant-ente"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0041",
+    "size": "sentence",
+    "prompt": "Normally I try to participate.",
+    "answers": [
+      {"es": "Normalmente intento participar.", "words": ["normalmente:adv", "intentar:pres.1s", "participar:inf"], "concepts": ["inf-after-verb"]}
+    ],
+    "focus": "ly-mente",
+    "steps": [
+      {"es": "Normalmente", "en": "normally: normal + mente", "concept": "ly-mente"},
+      {"es": "intento", "en": "I try", "concept": "expr-intento"},
+      {"es": "participar", "en": "to participate", "concept": "ation-ar"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0042",
+    "size": "sentence",
+    "prompt": "I normally eat late.",
+    "answers": [
+      {"es": "Normalmente como tarde.", "words": ["normalmente:adv", "comer:pres.1s", "tarde:adv"], "concepts": []}
+    ],
+    "focus": "ly-mente",
+    "steps": [
+      {"es": "Normalmente", "en": "normally: normal + mente", "concept": "ly-mente"},
+      {"es": "como", "en": "I eat", "concept": "pres-o"},
+      {"es": "tarde", "en": "late", "concept": "word-tarde"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0043",
+    "size": "sentence",
+    "prompt": "He talks constantly.",
+    "answers": [
+      {"es": "Habla constantemente.", "words": ["hablar:pres.3s", "constantemente:adv"], "concepts": []}
+    ],
+    "focus": "ly-mente",
+    "steps": [
+      {"es": "Habla", "en": "he talks", "concept": "pres-a"},
+      {"es": "constantemente", "en": "constantly: constante + mente", "concept": "ly-mente"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0044",
+    "size": "sentence",
+    "prompt": "I'm trying to cooperate.",
+    "answers": [
+      {"es": "Intento cooperar.", "words": ["intentar:pres.1s", "cooperar:inf"], "concepts": ["inf-after-verb"]}
+    ],
+    "focus": "ation-ar",
+    "steps": [
+      {"es": "Intento", "en": "I'm trying", "concept": "expr-intento"},
+      {"es": "cooperar", "en": "cooperation → cooperación → cooperar", "concept": "ation-ar"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0045",
+    "size": "phrase",
+    "prompt": "to prepare it",
+    "cues": ["it = a masculine thing"],
+    "answers": [
+      {"es": "prepararlo", "words": ["preparar:inf+lo:obj"], "concepts": ["pron-on-infinitive"]}
+    ],
+    "focus": "pron-on-infinitive",
+    "steps": [
+      {"es": "prepararlo", "en": "lo joined to the end", "concept": "pron-on-infinitive"},
+      {"es": "prepararlo", "en": "preparation → preparación → preparar", "concept": "ation-ar"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0046",
+    "size": "sentence",
+    "prompt": "I don't want to imitate you.",
+    "cues": ["you = informal"],
+    "answers": [
+      {"es": "No quiero imitarte.", "words": ["no:adv", "querer:pres.1s", "imitar:inf+te:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "No te quiero imitar.", "words": ["no:adv", "te:obj", "querer:pres.1s", "imitar:inf"], "concepts": ["inf-after-verb", "pron-before-verb"]}
+    ],
+    "focus": "pron-on-infinitive",
+    "steps": [
+      {"es": "No quiero", "en": "I don't want", "concept": "expr-quiero"},
+      {"es": "imitarte", "en": "to imitate you", "concept": "pron-on-infinitive"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0047",
+    "size": "sentence",
+    "prompt": "I'm trying to explain it.",
+    "cues": ["it = a masculine thing"],
+    "answers": [
+      {"es": "Intento explicarlo.", "words": ["intentar:pres.1s", "explicar:inf+lo:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "Lo intento explicar.", "words": ["lo:obj", "intentar:pres.1s", "explicar:inf"], "concepts": ["inf-after-verb", "pron-before-verb"]}
+    ],
+    "focus": "pron-on-infinitive",
+    "steps": [
+      {"es": "Intento", "en": "I'm trying", "concept": "expr-intento"},
+      {"es": "explicarlo", "en": "to explain it", "concept": "pron-on-infinitive"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0048",
+    "size": "sentence",
+    "prompt": "I want to visit them tomorrow.",
+    "cues": ["them = men, or a mixed group"],
+    "answers": [
+      {"es": "Quiero visitarlos mañana.", "words": ["querer:pres.1s", "visitar:inf+los:obj", "mañana:adv"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "Los quiero visitar mañana.", "words": ["los:obj", "querer:pres.1s", "visitar:inf", "mañana:adv"], "concepts": ["inf-after-verb", "pron-before-verb"]},
+      {"es": "Mañana quiero visitarlos.", "words": ["mañana:adv", "querer:pres.1s", "visitar:inf+los:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "Mañana los quiero visitar.", "words": ["mañana:adv", "los:obj", "querer:pres.1s", "visitar:inf"], "concepts": ["inf-after-verb", "pron-before-verb"]}
+    ],
+    "focus": "pron-on-infinitive",
+    "steps": [
+      {"es": "Quiero", "en": "I want", "concept": "expr-quiero"},
+      {"es": "visitarlos", "en": "to visit them", "concept": "pron-on-infinitive"},
+      {"es": "mañana", "en": "tomorrow", "concept": "word-manana"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0049",
+    "size": "sentence",
+    "prompt": "She wants to see us.",
+    "answers": [
+      {"es": "Quiere vernos.", "words": ["querer:pres.3s", "ver:inf+nos:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "Nos quiere ver.", "words": ["nos:obj", "querer:pres.3s", "ver:inf"], "concepts": ["inf-after-verb", "pron-before-verb"]}
+    ],
+    "focus": "pron-on-infinitive",
+    "steps": [
+      {"es": "Quiere", "en": "she wants", "concept": "expr-quiere"},
+      {"es": "vernos", "en": "to see us", "concept": "pron-on-infinitive"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0050",
+    "size": "phrase",
+    "prompt": "I'm preparing something",
+    "answers": [
+      {"es": "preparo algo", "words": ["preparar:pres.1s", "algo:pron"], "concepts": []}
+    ],
+    "focus": "pres-o",
+    "steps": [
+      {"es": "preparo", "en": "preparar: take off -ar, add -o", "concept": "pres-o"},
+      {"es": "algo", "en": "something", "concept": "word-algo"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0051",
+    "size": "sentence",
+    "prompt": "I'm not exaggerating.",
+    "answers": [
+      {"es": "No exagero.", "words": ["no:adv", "exagerar:pres.1s"], "concepts": []}
+    ],
+    "focus": "pres-o",
+    "steps": [
+      {"es": "No", "en": "not", "concept": "word-no"},
+      {"es": "exagero", "en": "exagerar: take off -ar, add -o", "concept": "pres-o"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0052",
+    "size": "sentence",
+    "prompt": "I'm confirming it tomorrow.",
+    "cues": ["it = a masculine thing"],
+    "answers": [
+      {"es": "Lo confirmo mañana.", "words": ["lo:obj", "confirmar:pres.1s", "mañana:adv"], "concepts": ["pron-before-verb", "pres-for-future"]},
+      {"es": "Mañana lo confirmo.", "words": ["mañana:adv", "lo:obj", "confirmar:pres.1s"], "concepts": ["pron-before-verb", "pres-for-future"]}
+    ],
+    "focus": "pres-o",
+    "steps": [
+      {"es": "Lo confirmo", "en": "it goes before the verb", "concept": "pron-before-verb"},
+      {"es": "confirmo", "en": "I'm confirming", "concept": "pres-o"},
+      {"es": "mañana", "en": "tomorrow; the present is enough", "concept": "pres-for-future"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0053",
+    "size": "sentence",
+    "prompt": "I visit them a lot.",
+    "cues": ["them = men, or a mixed group"],
+    "answers": [
+      {"es": "Los visito mucho.", "words": ["los:obj", "visitar:pres.1s", "mucho:adv"], "concepts": ["pron-before-verb"]}
+    ],
+    "focus": "pres-o",
+    "steps": [
+      {"es": "Los visito", "en": "them goes before the verb", "concept": "pron-before-verb"},
+      {"es": "visito", "en": "I visit", "concept": "pres-o"},
+      {"es": "mucho", "en": "a lot", "concept": "word-mucho"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0054",
+    "size": "sentence",
+    "prompt": "I'm selling the house.",
+    "answers": [
+      {"es": "Vendo la casa.", "words": ["vender:pres.1s", "la:art", "casa:noun.s"], "concepts": []}
+    ],
+    "focus": "pres-o",
+    "steps": [
+      {"es": "Vendo", "en": "vender: take off -er, add -o", "concept": "pres-o"},
+      {"es": "la casa", "en": "the house", "concept": "word-la-casa"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0055",
+    "size": "sentence",
+    "prompt": "I have something.",
+    "answers": [
+      {"es": "Tengo algo.", "words": ["tener:pres.1s", "algo:pron"], "concepts": []}
+    ],
+    "focus": "expr-tengo",
+    "steps": [
+      {"es": "Tengo", "en": "I have", "concept": "expr-tengo"},
+      {"es": "algo", "en": "something", "concept": "word-algo"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0056",
+    "size": "sentence",
+    "prompt": "I'm coming later.",
+    "answers": [
+      {"es": "Vengo más tarde.", "words": ["venir:pres.1s", "más-tarde:adv"], "concepts": ["pres-for-future"]}
+    ],
+    "focus": "expr-tengo",
+    "steps": [
+      {"es": "Vengo", "en": "I'm coming", "concept": "expr-tengo"},
+      {"es": "más tarde", "en": "later; the present is enough", "concept": "pres-for-future"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0057",
+    "size": "sentence",
+    "prompt": "I'm coming, but I'm not going to eat.",
+    "answers": [
+      {"es": "Vengo, pero no voy a comer.", "words": ["venir:pres.1s", "pero:conj", "no:adv", "ir-a:pres.1s", "comer:inf"], "concepts": ["inf-after-verb"]}
+    ],
+    "focus": "expr-tengo",
+    "steps": [
+      {"es": "Vengo", "en": "I'm coming", "concept": "expr-tengo"},
+      {"es": "pero", "en": "but", "concept": "word-pero"},
+      {"es": "no voy a", "en": "I'm not going to", "concept": "voy-a"},
+      {"es": "comer", "en": "eat", "concept": "word-comer"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0058",
+    "size": "sentence",
+    "prompt": "I'm coming to visit you tomorrow.",
+    "cues": ["you = informal"],
+    "answers": [
+      {"es": "Vengo a visitarte mañana.", "words": ["venir:pres.1s", "a:link", "visitar:inf+te:obj", "mañana:adv"], "concepts": ["pron-on-infinitive", "pres-for-future"]},
+      {"es": "Mañana vengo a visitarte.", "words": ["mañana:adv", "venir:pres.1s", "a:link", "visitar:inf+te:obj"], "concepts": ["pron-on-infinitive", "pres-for-future"]},
+      {"es": "Te vengo a visitar mañana.", "words": ["te:obj", "venir:pres.1s", "a:link", "visitar:inf", "mañana:adv"], "concepts": ["pron-before-verb", "pres-for-future"]},
+      {"es": "Mañana te vengo a visitar.", "words": ["mañana:adv", "te:obj", "venir:pres.1s", "a:link", "visitar:inf"], "concepts": ["pron-before-verb", "pres-for-future"]}
+    ],
+    "focus": "expr-tengo",
+    "steps": [
+      {"es": "Vengo", "en": "I'm coming", "concept": "expr-tengo"},
+      {"es": "a visitarte", "en": "to visit you, with a after a verb of movement", "concept": "motion-a"},
+      {"es": "visitarte", "en": "visit you", "concept": "pron-on-infinitive"},
+      {"es": "mañana", "en": "tomorrow; the present is enough", "concept": "pres-for-future"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0059",
+    "size": "sentence",
+    "prompt": "I don't have it.",
+    "cues": ["it = a masculine thing"],
+    "answers": [
+      {"es": "No lo tengo.", "words": ["no:adv", "lo:obj", "tener:pres.1s"], "concepts": ["pron-before-verb"]}
+    ],
+    "focus": "expr-tengo",
+    "steps": [
+      {"es": "No", "en": "not", "concept": "word-no"},
+      {"es": "lo tengo", "en": "it goes before the verb", "concept": "pron-before-verb"},
+      {"es": "tengo", "en": "I have", "concept": "expr-tengo"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0060",
+    "size": "phrase",
+    "prompt": "they talk a lot",
+    "answers": [
+      {"es": "hablan mucho", "words": ["hablar:pres.3p", "mucho:adv"], "concepts": []}
+    ],
+    "focus": "pres-a",
+    "steps": [
+      {"es": "hablan", "en": "they talk: -a plus n", "concept": "pres-a"},
+      {"es": "mucho", "en": "a lot", "concept": "word-mucho"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0061",
+    "size": "sentence",
+    "prompt": "She isn't cooperating.",
+    "answers": [
+      {"es": "No coopera.", "words": ["no:adv", "cooperar:pres.3s"], "concepts": []}
+    ],
+    "focus": "pres-a",
+    "steps": [
+      {"es": "No", "en": "not", "concept": "word-no"},
+      {"es": "coopera", "en": "cooperar: take off -ar, add -a", "concept": "pres-a"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0062",
+    "size": "sentence",
+    "prompt": "Why do you exaggerate?",
+    "cues": ["you = informal"],
+    "answers": [
+      {"es": "¿Por qué exageras?", "words": ["por-qué:question", "exagerar:pres.2s"], "concepts": ["question"]}
+    ],
+    "focus": "pres-a",
+    "steps": [
+      {"es": "Por qué", "en": "why", "concept": "expr-por-que"},
+      {"es": "exageras", "en": "you exaggerate: -a plus s", "concept": "pres-a"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0063",
+    "size": "sentence",
+    "prompt": "He prepares it, but he doesn't explain it.",
+    "cues": ["it = a masculine thing"],
+    "answers": [
+      {"es": "Lo prepara, pero no lo explica.", "words": ["lo:obj", "preparar:pres.3s", "pero:conj", "no:adv", "lo:obj", "explicar:pres.3s"], "concepts": ["pron-before-verb"]}
+    ],
+    "focus": "pres-a",
+    "steps": [
+      {"es": "Lo prepara", "en": "it goes before the verb", "concept": "pron-before-verb"},
+      {"es": "prepara", "en": "he prepares", "concept": "pres-a"},
+      {"es": "pero", "en": "but", "concept": "word-pero"},
+      {"es": "no lo explica", "en": "he doesn't explain it", "concept": "pron-before-verb"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0064",
+    "size": "sentence",
+    "prompt": "When are they arriving?",
+    "answers": [
+      {"es": "¿Cuándo llegan?", "words": ["cuándo:question", "llegar:pres.3p"], "concepts": ["question"]}
+    ],
+    "focus": "pres-a",
+    "steps": [
+      {"es": "Cuándo", "en": "when", "concept": "word-cuando"},
+      {"es": "llegan", "en": "they arrive: -a plus n", "concept": "pres-a"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0065",
+    "size": "sentence",
+    "prompt": "I have to leave now.",
+    "answers": [
+      {"es": "Tengo que salir ahora.", "words": ["tener-que:pres.1s", "salir:inf", "ahora:adv"], "concepts": ["inf-after-verb"]},
+      {"es": "Ahora tengo que salir.", "words": ["ahora:adv", "tener-que:pres.1s", "salir:inf"], "concepts": ["inf-after-verb"]}
+    ],
+    "focus": "tengo-que",
+    "steps": [
+      {"es": "Tengo que", "en": "I have to", "concept": "tengo-que"},
+      {"es": "salir", "en": "leave", "concept": "word-salir"},
+      {"es": "ahora", "en": "now", "concept": "word-ahora"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0066",
+    "size": "sentence",
+    "prompt": "I have to buy something.",
+    "answers": [
+      {"es": "Tengo que comprar algo.", "words": ["tener-que:pres.1s", "comprar:inf", "algo:pron"], "concepts": ["inf-after-verb"]}
+    ],
+    "focus": "tengo-que",
+    "steps": [
+      {"es": "Tengo que", "en": "I have to", "concept": "tengo-que"},
+      {"es": "comprar", "en": "buy", "concept": "word-comprar"},
+      {"es": "algo", "en": "something", "concept": "word-algo"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0067",
+    "size": "sentence",
+    "prompt": "I don't have to do it.",
+    "cues": ["it = a masculine thing"],
+    "answers": [
+      {"es": "No tengo que hacerlo.", "words": ["no:adv", "tener-que:pres.1s", "hacer:inf+lo:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "No lo tengo que hacer.", "words": ["no:adv", "lo:obj", "tener-que:pres.1s", "hacer:inf"], "concepts": ["inf-after-verb", "pron-before-verb"]}
+    ],
+    "focus": "tengo-que",
+    "steps": [
+      {"es": "No tengo que", "en": "I don't have to", "concept": "tengo-que"},
+      {"es": "hacerlo", "en": "do it", "concept": "pron-on-infinitive"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0068",
+    "size": "sentence",
+    "prompt": "I have to talk with her.",
+    "answers": [
+      {"es": "Tengo que hablar con ella.", "words": ["tener-que:pres.1s", "hablar:inf", "con:prep", "ella:subj"], "concepts": ["inf-after-verb"]}
+    ],
+    "focus": "tengo-que",
+    "steps": [
+      {"es": "Tengo que", "en": "I have to", "concept": "tengo-que"},
+      {"es": "hablar", "en": "talk", "concept": "word-hablar"},
+      {"es": "con", "en": "with", "concept": "word-con"},
+      {"es": "ella", "en": "her", "concept": "word-el-ella"}
+    ],
+    "review": {"status": "checked"}
+  },
+  {
+    "id": "ex-0069",
+    "size": "sentence",
+    "prompt": "I have to know when they're leaving.",
+    "answers": [
+      {"es": "Tengo que saber cuándo salen.", "words": ["tener-que:pres.1s", "saber:inf", "cuándo:question", "salir:pres.3p"], "concepts": ["inf-after-verb"]}
+    ],
+    "focus": "tengo-que",
+    "steps": [
+      {"es": "Tengo que", "en": "I have to", "concept": "tengo-que"},
+      {"es": "saber", "en": "know", "concept": "word-saber"},
+      {"es": "cuándo", "en": "when", "concept": "word-cuando"},
+      {"es": "salen", "en": "they're leaving", "concept": "pres-e-en"}
+    ],
+    "review": {"status": "checked"}
   }
 ]

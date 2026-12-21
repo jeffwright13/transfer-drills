@@ -45,7 +45,8 @@ One pull request or more per step:
 6. The Home, Concepts, Examples and Words screens.
 7. **Exports** (`SPEC.md` §8): sentences and words as TSV and JSON, then as an Anki deck (`.apkg`). Done when
    each imports into real Anki, and importing a second time updates the cards without duplicates or lost history.
-8. 50–75 exercises, at least four per scheduled concept.
+8. ~~50–75 exercises, at least four per scheduled concept.~~ Written: 69, with at least five for each of the 12
+   focus concepts. A fluent person still has to approve them.
 9. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
 
 The developer uses the preview before anyone is asked to review.
