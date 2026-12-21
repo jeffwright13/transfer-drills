@@ -1,0 +1,55 @@
+import { count, el } from './dom.js';
+
+const LIMITS = [5, 10, 20, 50];
+
+/**
+ * Choose tracks for one session, finished or not.
+ *
+ * @param {{ sentencesByTrack: Map<number, number>, finishedTrack: number, chosen: Set<number>, limit: number,
+ *   onStart: (choice: { tracks: number[], limit: number }) => void, onCancel: () => void }} view
+ *   `limit` is Infinity for all sentences
+ */
+export function customScreen({ sentencesByTrack, finishedTrack, chosen, limit, onStart, onCancel }) {
+  const total = el('p', { role: 'status' });
+  const boxes = [...sentencesByTrack].map(([track]) => el('input', {
+    type: 'checkbox', name: 'track', value: track, checked: chosen.has(track), onchange: () => showTotal(),
+  }));
+  const chosenTracks = () => boxes.filter(({ checked }) => checked).map(({ value }) => Number(value));
+  function showTotal() {
+    const sentences = chosenTracks().reduce((sum, track) => sum + sentencesByTrack.get(track), 0);
+    total.textContent = `${count(sentences, 'sentence')} chosen.`;
+  }
+  const choose = (label, isChosen) => el('button', { type: 'button', class: 'outline secondary', onclick: () => {
+    boxes.forEach((box) => { box.checked = isChosen(Number(box.value)); });
+    showTotal();
+  } }, label);
+  showTotal();
+
+  const onsubmit = (event) => {
+    event.preventDefault();
+    const { value } = event.target.elements.limit;
+    onStart({ tracks: chosenTracks(), limit: value === 'all' ? Infinity : Number(value) });
+  };
+  return el('section', {},
+    el('h2', { tabindex: -1 }, 'Custom practice'),
+    el('p', {}, 'Check older tracks, test yourself on everything, or look ahead. Correct answers here don’t change your '
+      + 'reviews. If you miss something you’re already reviewing, it comes back by tomorrow.'),
+    el('form', { onsubmit, novalidate: true },
+      el('fieldset', {},
+        el('legend', {}, 'Tracks'),
+        el('div', { class: 'quiet' },
+          choose('Finished tracks', (track) => track <= finishedTrack), choose('All tracks', () => true), choose('None', () => false)),
+        boxes.map((box) => {
+          const track = Number(box.value);
+          return el('label', {}, box, `Track ${track}`,
+            // Not <small>: Pico moves that onto its own line inside a fieldset.
+            el('span', { class: 'note' }, ` · ${count(sentencesByTrack.get(track), 'sentence')}${track > finishedTrack ? ', ahead' : ''}`));
+        })),
+      el('label', {}, 'How many',
+        el('select', { name: 'limit' },
+          el('option', { value: 'all', selected: limit === Infinity }, 'All of them'),
+          LIMITS.map((number) => el('option', { value: number, selected: limit === number }, `Up to ${number}`)))),
+      total,
+      el('button', { type: 'submit' }, 'Start'),
+      el('button', { type: 'button', class: 'secondary', onclick: onCancel }, 'Cancel')));
+}
