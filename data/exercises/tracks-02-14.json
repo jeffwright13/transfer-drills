@@ -585,7 +585,8 @@
     "size": "sentence",
     "prompt": "It's probably normal.",
     "answers": [
-      {"es": "Probablemente es normal.", "words": ["probablemente:adv", "ser:pres.3s", "normal:adj"], "concepts": []}
+      {"es": "Probablemente es normal.", "words": ["probablemente:adv", "ser:pres.3s", "normal:adj"], "concepts": []},
+      {"es": "Es probablemente normal.", "words": ["ser:pres.3s", "probablemente:adv", "normal:adj"], "concepts": []}
     ],
     "focus": "ly-mente",
     "steps": [
@@ -859,7 +860,8 @@
     "size": "sentence",
     "prompt": "I'm coming later.",
     "answers": [
-      {"es": "Vengo más tarde.", "words": ["venir:pres.1s", "más-tarde:adv"], "concepts": ["pres-for-future"]}
+      {"es": "Vengo más tarde.", "words": ["venir:pres.1s", "más-tarde:adv"], "concepts": ["pres-for-future"]},
+      {"es": "Más tarde vengo.", "words": ["más-tarde:adv", "venir:pres.1s"], "concepts": ["pres-for-future"]}
     ],
     "focus": "expr-tengo",
     "steps": [
