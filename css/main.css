@@ -69,3 +69,40 @@ h2:focus {
 .parts small {
   display: block;
 }
+
+/* Words and parts of an answer that open more detail: buttons that look like text. */
+.opener {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+
+.opener:is(:hover, :focus) {
+  background: none;
+  color: var(--pico-primary);
+}
+
+dialog h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+}
+
+dialog :is(li, article > p) small {
+  display: block;
+}
+
+dialog article > button {
+  margin-right: 0.5rem;
+}
+
+dialog :is(h2, div):focus {
+  outline: none;
+}

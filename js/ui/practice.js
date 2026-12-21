@@ -23,7 +23,7 @@ export function practiceScreen(view) {
     el('h2', { tabindex: -1 }, exercise.prompt),
     exercise.cues?.length > 0 && el('p', { class: 'cues' }, `(${exercise.cues.join('; ')})`),
     phase === 'prompt' && el('button', { type: 'button', 'data-key': 'reveal', onclick: view.onReveal }, 'Reveal ', el('kbd', {}, 'Space')),
-    phase !== 'prompt' && answer(exercise, phase === 'answer'),
+    phase !== 'prompt' && answer(view),
     phase === 'answer' && gradeButtons(view),
     phase === 'blame' && blameButtons(view),
     phase !== 'prompt' && el('p', {}, el('small', {},
@@ -33,12 +33,23 @@ export function practiceScreen(view) {
       el('button', { type: 'button', class: 'outline secondary', onclick: onFinish }, 'Finish now')));
 }
 
-function answer({ answers: [main, ...others], steps, track }, showSteps) {
+function answer({ exercise, phase, splitWords, onWord, onPart }) {
+  const { answers: [main, ...others], steps, track } = exercise;
+  const words = (each) => splitWords(each).map(({ before, text, after, word }, position) => [
+    position > 0 && ' ', before, opener(text, () => onWord(text, word)), after,
+  ]);
   return el('div', { class: 'answer', 'aria-live': 'polite' },
-    spanish(main.es, 'p'),
-    others.length > 0 && el('p', {}, 'Also: ', others.flatMap(({ es }, position) => [position > 0 && ' / ', spanish(es)])),
-    showSteps && el('ul', {}, steps.map(({ es, en }) => el('li', {}, spanish(es, 'strong'), `: ${en}`))),
+    el('p', { lang: 'es' }, words(main)),
+    others.length > 0 && el('p', {}, 'Also: ', others.map((other, position) => [position > 0 && ' / ', el('span', { lang: 'es' }, words(other))])),
+    phase === 'answer' && el('ul', {}, steps.map(({ es, en, concept }) => el('li', {},
+      el('strong', { lang: 'es' }, opener(es, () => onPart(es, concept))), `: ${en}`))),
+    el('p', {}, el('small', {}, 'Select a word or part to see more.')),
     el('p', {}, el('small', {}, `Track ${track}`)));
+}
+
+/** Text that opens more about itself. */
+function opener(text, onclick) {
+  return el('button', { type: 'button', class: 'opener', onclick }, text);
 }
 
 function gradeButtons({ intervals, onGrade }) {

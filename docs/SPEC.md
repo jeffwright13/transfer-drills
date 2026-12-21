@@ -295,19 +295,23 @@ A setting adds a text box, with buttons for `á é í ó ú ü ñ ¿ ¡`.
 
 ### 5.6 Drill-downs
 
-Not built yet. After **Reveal**, the learner can open more detail without leaving the prompt or changing the grade.
+After **Reveal**, the learner can open more detail in a panel, without leaving the prompt or changing the grade.
 
 | Opened from | Shown |
 |---|---|
-| A word in the answer | Its meaning and form here, its dictionary form, and the concepts it uses with their tracks |
+| A word in any answer | First its meaning here, its form and its dictionary form. **More** adds the concepts it uses, with their build notes and tracks, and other unlocked sentences with the word, the same form first |
 | A build step | The concept's title and build note, and other sentences the learner has unlocked that use it |
-| **Common mistakes**, under a build step | Typical wrong versions, and why each is wrong |
+| **Common mistakes**, under a build step (not built yet) | Typical wrong versions, and why each is wrong |
 
 - Words and build steps use what `lexicon.json` and `concepts.json` already hold. Common mistakes are new text,
   written for each rule and reviewed by a fluent person like the exercises.
 - Everything is written in advance. The app can't explain an arbitrary answer, which would need an AI service.
 - Nothing shown may depend on a later track than the learner has finished.
-- It works by keyboard and at 360 px wide.
+- At most three other sentences are shown. This one and those still to come in the session are left out, so
+  that no answer is given away.
+- A word that can be explained as an expression or by a rule uses the rule, once the learner has reached it.
+- It works by keyboard and at 360 px wide. `Escape`, **Close** or a click outside closes the panel, and the
+  grading keys do nothing while it is open.
 
 ## 6. Examples
 
@@ -486,7 +490,7 @@ preview, and Profiles becomes part of Settings.
 index.html
 css/            pico.min.css (kept in the repo, with its license), main.css
 data/           concepts, lexicon, aliases, version, exercises/
-js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, answer
+js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, drilldown, answer
 js/storage/     profile, store, lock, backup
 js/ui/          app.js (navigation and actions), one module per screen, report links, DOM helpers
 js/content.js   loads data/
