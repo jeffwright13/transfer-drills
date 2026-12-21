@@ -9,6 +9,9 @@ const CONCEPT_KINDS = ['word', 'expression', 'rule'];
  * @property {'word' | 'expression' | 'rule'} kind
  * @property {string} title
  * @property {number} track
+ * @property {string} unit
+ * @property {string} build
+ * @property {{ source: string, confirmedByEar: boolean, note: string }} evidence
  */
 
 /**
@@ -58,11 +61,16 @@ export function highestTrack(conceptIds, concepts) {
  */
 export function validateConcepts(concepts) {
   const problems = repeatedIds(concepts).map((id) => `concept "${id}" appears more than once`);
-  for (const { id, kind, title, track } of concepts) {
+  for (const { id, kind, title, track, unit, build, evidence } of concepts) {
     const report = (message) => problems.push(`concept "${id}": ${message}`);
     if (!isText(id)) report('id is missing');
     if (!CONCEPT_KINDS.includes(kind)) report(`unknown kind "${kind}"`);
-    if (!isText(title)) report('title is missing');
+    for (const [name, value] of Object.entries({ title, unit, build })) {
+      if (!isText(value)) report(`${name} is missing`);
+    }
+    if (!isText(evidence?.source) || typeof evidence.confirmedByEar !== 'boolean') {
+      report('evidence needs a source, and confirmedByEar as true or false');
+    }
     if (!Number.isInteger(track) || track < FIRST_TRACK || track > LAST_TRACK) {
       report(`track must be a whole number from ${FIRST_TRACK} to ${LAST_TRACK}`);
     }

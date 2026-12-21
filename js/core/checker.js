@@ -12,6 +12,7 @@ const CONSTRUCTIONS = {
   twoPronounsOnInfinitive: 'two-prons-on-infinitive',
   pronounBeforeVerb: 'pron-before-verb',
   twoPronounsBeforeVerb: 'two-prons-before-verb',
+  question: 'question',
 };
 
 /** Words that can stand between a verb and its infinitive without breaking the link. */
@@ -111,7 +112,7 @@ function checkAnswer(answer, concepts, lexicon) {
     const rebuilt = splitWords(tokens.map(writeToken).join(' ')).join(' ');
     const written = splitWords(answer.es).join(' ');
     if (rebuilt !== written) report('text-mismatch', `words give "${rebuilt}", but the text is "${written}"`);
-    checkConstructions(tokens, answer.concepts, report);
+    checkConstructions(tokens, answer, report);
   }
 
   const entries = tokens.flatMap(({ entry, attached }) => [entry, ...attached]);
@@ -130,8 +131,9 @@ function writeToken({ entry, attached }) {
 }
 
 /** Compare the constructions found in the words with the ones the author listed. */
-function checkConstructions(tokens, listed, report) {
+function checkConstructions(tokens, { es, concepts: listed }, report) {
   const found = findConstructions(tokens, report);
+  if (es.includes('?')) found.add(CONSTRUCTIONS.question);
   for (const id of found) {
     if (!listed.includes(id)) report('construction-not-listed', `uses "${id}", which is not listed`);
   }

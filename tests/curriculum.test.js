@@ -16,12 +16,16 @@ describe('highestTrack', () => {
 });
 
 describe('validateConcepts', () => {
-  const good = { id: 'a', kind: 'word', title: 'A', track: 5 };
+  const good = { ...CONCEPTS[0], id: 'a', track: 5 };
   it('accepts valid concepts', () => expect(validateConcepts(CONCEPTS)).toEqual([]));
   it.each([
     ['a repeated id', [good, good], /more than once/],
     ['an unknown kind', [{ ...good, kind: 'phrase' }], /kind/],
     ['a missing title', [{ ...good, title: '' }], /title/],
+    ['a missing unit', [{ ...good, unit: undefined }], /unit/],
+    ['a missing build', [{ ...good, build: '' }], /build/],
+    ['no evidence', [{ ...good, evidence: undefined }], /evidence/],
+    ['confirmation that is not true or false', [{ ...good, evidence: { source: 's', confirmedByEar: 'yes' } }], /evidence/],
     ['a missing id', [{ ...good, id: undefined }], /id/],
     ['track 0', [{ ...good, track: 0 }], /track/],
     ['track 91', [{ ...good, track: 91 }], /track/],

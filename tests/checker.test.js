@@ -46,7 +46,7 @@ describe('tracks', () => {
 
   it('refuses the original spec sample before track 39', () => {
     const sample = exercise('¿Es constantemente legal para mí?',
-      ['ser:pres.3s', 'constantemente:adv', 'legal:adj', 'para-mí:expr'], 'ly-mente');
+      ['ser:pres.3s', 'constantemente:adv', 'legal:adj', 'para-mí:expr'], 'ly-mente', ['question']);
     expect(check(sample)).toMatchObject({ track: 39, problems: [] });
   });
 
@@ -182,6 +182,13 @@ describe('several separate pronouns', () => {
 it('lists attached pronouns whose spelling has another meaning', () => {
   const result = check(exercise('Venderla.', ['vender:inf+la:obj'], 'word-vender', ['pron-on-infinitive']));
   expect(result).toMatchObject({ problems: [], ambiguous: [{ answer: 0, used: 'la:obj', others: ['la:art'] }] });
+});
+
+it('recognizes a question, so "¿Es legal?" waits until questions are taught', () => {
+  const words = ['ser:pres.3s', 'legal:adj'];
+  expect(check(exercise('Es legal.', words, 'al-words')).track).toBe(2);
+  expect(check(exercise('¿Es legal?', words, 'al-words', ['question']))).toMatchObject({ track: 8, problems: [] });
+  expect(codes(check(exercise('¿Es legal?', words, 'al-words')))).toEqual(['construction-not-listed']);
 });
 
 describe('infinitives', () => {
