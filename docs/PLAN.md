@@ -2,7 +2,8 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stage 0 done. **Next:** Stage 1.
+> **Status, 2026-12-21:** design final, Stage 0 done. Stage 1 is under way: the checker is
+> built. **Next:** the concepts and lexicon for tracks 2–14.
 
 ## Needed from the developer
 

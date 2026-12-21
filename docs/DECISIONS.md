@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Constructions are compared in both directions
+**Decision:** The checker fails an answer that lists a recognized construction its words don't show, as
+well as one that leaves a construction out. It also refuses an infinitive after a complete expression.
+**Rationale:** A construction listed by mistake gives an answer too late a track, and lets a focus pass
+that the sentence never practises. The expression rule closes a way to hide later grammar inside an
+early set phrase. The cost is that each entry's type now matters, so `validateLexicon` checks it.
+
+---
+
 ## 2026-12-21 — The commit hook tests the staged files
 **Decision:** The hook copies the staged files to a temporary folder and runs the tests there.
 **Rationale:** Devin's review of PR #1 showed that testing the working folder lets a broken commit
