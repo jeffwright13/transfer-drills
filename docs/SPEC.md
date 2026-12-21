@@ -1,7 +1,7 @@
 # transfer-drills: Feature Spec
 
-_Living document. The checker (§3.4) and the concepts and words for tracks 2–14 exist; the rest is the
-intended design. Reasons are in
+_Living document. The checker (§3.4), the concepts and words for tracks 2–14, and 30 trial exercises
+exist; the rest is the intended design. Reasons are in
 `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
 ## 1. Terms
@@ -170,7 +170,7 @@ matches, or `ser` or `estar` is right. Those depend on review.
 ### 3.5 Review
 
 `draft` → `checked` (passed the checker) → `approved` (accepted by a fluent person). Published content
-includes only `approved` exercises. During private use, `checked` exercises may be included, labelled
+includes only `approved` exercises, and each must say who approved it and when. During private use, `checked` exercises may be included, labelled
 "Not reviewed". Editing an approved exercise returns it to `draft`.
 
 **Report this sentence** saves a note in the profile, which can be exported.

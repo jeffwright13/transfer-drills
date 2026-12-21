@@ -2,7 +2,8 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stages 0 and 1 done. **Next:** Stage 2.
+> **Status, 2026-12-21:** design final, Stages 0 and 1 done. Stage 2: 30 exercises are
+> drafted and pass the checker. **Next:** review them, record the times, and make the Stage 2 decision.
 
 ## Needed from the developer
 
