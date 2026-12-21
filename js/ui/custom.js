@@ -44,7 +44,8 @@ export function customScreen({ sentencesByTrack, finishedTrack, chosen, limit, o
           return el('label', {}, box, `Track ${track}`,
             // Not <small>: Pico moves that onto its own line inside a fieldset.
             el('span', { class: 'note' }, ` · ${count(sentencesByTrack.get(track), 'sentence')}${track > finishedTrack ? ', ahead' : ''}`));
-        })),
+        }),
+        el('p', { class: 'note' }, 'Only tracks with sentences are listed. More are on the way.')),
       el('label', {}, 'How many',
         el('select', { name: 'limit' },
           el('option', { value: 'all', selected: limit === Infinity }, 'All of them'),
