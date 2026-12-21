@@ -16,8 +16,8 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 who want a reply. A GitHub issue form is offered as well. Reports are no longer saved in the profile.
 **Rationale:** Most learners don't use GitHub, and reports kept in a browser would rarely reach us. An
 email link would publish an address, and our own form would need a server. The cost is relying on Google
-and holding some email addresses, so the form states what they're used for and they are deleted after
-the reply.
+and holding some email addresses, so the form states what they're used for, and each response is deleted
+once its report is closed.
 
 ---
 

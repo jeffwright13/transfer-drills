@@ -196,11 +196,15 @@ Nobody needs an account.
 
 - The app sends nothing itself. The prefilled values are in the link, and none come from the profile.
 - The form never requires a sign-in or collects email addresses automatically.
-- An email address is used only to reply about that report, and is deleted after the reply. The form says
-  this. Addresses never go into the repo, an issue or a pull request, and are left out when reports are
+- An email address is used only to reply about that report. Google Forms can't delete a single field, so
+  the whole response is deleted, from the form and from any linked sheet, once the report is closed,
+  whether or not a reply was sent. Anything worth keeping is first copied to an issue without the address.
+  The form tells people this. Addresses never go into the repo, an issue or a pull request, and are left out when reports are
   passed on for checking.
-- A GitHub issue form asks the same questions, without the email, for people who prefer it.
-- The form's address is one constant in the app. If it's empty, only the GitHub link is shown.
+- Beside it on each answer, a smaller **or on GitHub** link opens an issue form with the same questions,
+  without the email.
+- The form's address and the ids Google gives its fields (`entry.…`) are kept together in one settings
+  object. If the address is empty, only the GitHub link is shown.
 - A report is a prompt to check, not a correction. A confirmed one becomes a pull request, and the changed
   exercise needs approval again.
 
