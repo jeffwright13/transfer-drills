@@ -2,7 +2,7 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final. Stage 0 is in review. **Next:** Stage 1.
+> **Status, 2026-12-21:** design final, Stage 0 done. **Next:** Stage 1.
 
 ## Needed from the developer
 
@@ -29,15 +29,6 @@ reviewer.
 ## Stages
 
 Each stage is one or more pull requests.
-
-### Stage 0: Repository
-- Public repo. `.gitignore` goes in first, excluding any course material.
-- README, short project `CLAUDE.md`, these docs, and the original spec in `docs/reference/`.
-- Vitest with coverage minimums, a tracked `hooks/pre-commit` enabled with
-  `git config core.hooksPath hooks`, a PR template, and CI on every pull request.
-- A page showing the app name and version.
-
-**Done when:** a failing test blocks both a commit and a pull request.
 
 ### Stage 1: Checker and track map
 - Concepts and lexicon for tracks 2–14, the curriculum and checker modules, and
@@ -87,7 +78,7 @@ in plain modules.
 | Track rule | For every finished track from 1 to 90, no session or example list contains a later exercise, or shows a later alternative |
 | Checker, deliberate mistakes | Later grammar in a second answer that isn't reflected in that answer's track; two attached pronouns before 25; an unknown word; an annotation that doesn't match the text; an ambiguous form given the wrong meaning; a construction left off the list; an expression used as if it were a rule (`vende` before 12) |
 | Content | Every published exercise passes the checker and is `approved` |
-| Scheduler | Every grade at every step; two answers in one day; daylight saving, year end, clock moved back; rebuilding from the log gives the same result, before and after condensing; undo restores everything |
+| Scheduler | Every grade at every step; two answers in one day; daylight saving, year end, clock moved back; rebuilding from the log gives the same result, before and after condensing, including when a concept id has changed; undo restores everything |
 | Storage | Full storage, unreadable data, newer data, each upgrade, an interrupted import, a second tab, a stale tab trying to save, no `navigator.locks` |
 | Backup | Export then import gives equal data, apart from the id |
 | Answers (Stage 4) | `hablo`/`habló`, `n`/`ñ`, composed and decomposed characters |
@@ -111,3 +102,14 @@ Feature branches, tests before code, reviewed pull requests, and no merge withou
 approval. Docs change in the same commit as the code. Content gets its
 own pull requests, since it needs a different reviewer. GitHub issues are for released bugs that users
 could hit; everything else stays in this file.
+
+## Finished stages
+
+### Stage 0: Repository (done 2026-12-21)
+- Public repo. `.gitignore` goes in first, excluding any course material.
+- README, short project `CLAUDE.md`, these docs, and the original spec in `docs/reference/`.
+- Vitest with coverage minimums, a tracked `hooks/pre-commit` enabled with
+  `git config core.hooksPath hooks`, a PR template, and CI on every pull request.
+- A page showing the app name and version.
+
+**Done when:** a failing test blocks both a commit and a pull request.

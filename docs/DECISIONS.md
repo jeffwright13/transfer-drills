@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — The commit hook tests the staged files
+**Decision:** The hook copies the staged files to a temporary folder and runs the tests there.
+**Rationale:** Devin's review of PR #1 showed that testing the working folder lets a broken commit
+through when the fix is on disk but not staged. The project's workflow stages changes in pieces, so
+that is likely to happen. Refusing to commit with unstaged changes would be simpler, but would block
+that workflow.
+
+---
+
 ## 2026-12-21 — Each answer has its own concepts and track
 **Decision:** Concepts that single words don't show are listed per answer, not per exercise. The main
 answer sets the exercise's track. An alternative may belong to a later track, and is hidden until the
