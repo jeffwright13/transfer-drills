@@ -30,15 +30,6 @@ reviewer.
 
 Each stage is one or more pull requests.
 
-### Stage 0: Repository
-- Public repo. `.gitignore` goes in first, excluding any course material.
-- README, short project `CLAUDE.md`, these docs, and the original spec in `docs/reference/`.
-- Vitest with coverage minimums, a tracked `hooks/pre-commit` enabled with
-  `git config core.hooksPath hooks`, a PR template, and CI on every pull request.
-- A page showing the app name and version.
-
-**Done when:** a failing test blocks both a commit and a pull request.
-
 ### Stage 1: Checker and track map
 - Concepts and lexicon for tracks 2–14, the curriculum and checker modules, and
   `scripts/check-content.js`.
@@ -111,3 +102,14 @@ Feature branches, tests before code, reviewed pull requests, and no merge withou
 approval. Docs change in the same commit as the code. Content gets its
 own pull requests, since it needs a different reviewer. GitHub issues are for released bugs that users
 could hit; everything else stays in this file.
+
+## Finished stages
+
+### Stage 0: Repository (done 2026-12-21)
+- Public repo. `.gitignore` goes in first, excluding any course material.
+- README, short project `CLAUDE.md`, these docs, and the original spec in `docs/reference/`.
+- Vitest with coverage minimums, a tracked `hooks/pre-commit` enabled with
+  `git config core.hooksPath hooks`, a PR template, and CI on every pull request.
+- A page showing the app name and version.
+
+**Done when:** a failing test blocks both a commit and a pull request.

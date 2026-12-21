@@ -4,6 +4,9 @@
 repo=$(git rev-parse --show-toplevel) || exit 1
 snapshot=$(mktemp -d) || exit 1
 trap 'rm -rf "$snapshot"' EXIT
+# Some shells skip the EXIT trap on Ctrl-C unless the script exits itself.
+trap 'exit 130' INT
+trap 'exit 143' TERM
 snapshot=$(cd "$snapshot" && pwd -P)
 
 cd "$repo" || exit 1
