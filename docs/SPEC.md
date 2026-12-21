@@ -373,6 +373,8 @@ sentence.
   with a reason.
 - Import always creates a new profile with a new id, adding a number if the name is taken. Saving is
   one write, so a failed import leaves nothing behind.
+- A backup also copies a profile to another device or browser. The Profiles screen says how, and that the copies
+  don't stay in sync.
 - After 14 days of use without an export, the home screen shows one dismissible reminder. Clearing site
   data erases everything, and some browsers clear it after long disuse.
 

@@ -17,6 +17,8 @@ export function profilesScreen(view) {
     el('h3', {}, 'Backup'),
     el('p', {}, profile.lastExportAt ? `Last backup: ${profile.lastExportAt}.` : 'No backup yet.',
       ' Clearing this site’s data in your browser erases everything, so keep a backup.'),
+    el('p', {}, 'To use this profile on another device, download a backup here and restore it there. The two copies '
+      + 'won’t stay in sync.'),
     el('button', { type: 'button', onclick: view.onExport }, 'Download a backup'),
     restorePicker(view.onImport),
     el('h3', {}, 'Other profiles'),
