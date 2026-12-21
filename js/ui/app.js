@@ -320,11 +320,18 @@ export function createApp(env) {
       reportUrl: gitHubReportUrl(exercise, content.contentVersion),
       onReveal: () => setPhase('answer'),
       onGrade: chooseGrade,
+      ruleName,
       onBlame: (concept) => grade(GRADES.MISSED, concept),
       onBack: () => setPhase('answer'),
       onUndo: state.previous && undoLast,
       onFinish: () => show('summary'),
     });
+  }
+
+  /** The title of a rule. For a word or expression it would only repeat the Spanish. */
+  function ruleName(conceptId) {
+    const { kind, title } = content.concepts.get(conceptId);
+    return kind === 'rule' ? title : null;
   }
 
   function setPhase(phase) {

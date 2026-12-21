@@ -65,3 +65,7 @@ h2:focus {
   width: 100%;
   text-align: left;
 }
+
+.parts small {
+  display: block;
+}

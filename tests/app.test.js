@@ -184,6 +184,41 @@ describe('practice', () => {
     expect(saved().answers[1]).toEqual([TODAY, 'go1', 'pron-on-infinitive', 1, 1 + 8]);
   });
 
+  it('names the idea behind each part', async () => {
+    await startPractising();
+    press(' ');
+    press('3');
+    press(' ');
+    press('1');
+    const titleOf = (id) => env.content.concepts.get(id).title;
+    expect(button('Voy a').textContent).toContain(titleOf('voy-a'));
+    expect(button('venderlo').textContent).toContain(titleOf('pron-on-infinitive'));
+  });
+
+  it('does not name a part that is only a word, which would repeat it', async () => {
+    const wordStep = { es: 'no', en: 'no', concept: 'word-no' };
+    const legal = exercises.find(({ id }) => id === 'legal1');
+    const answers = [{ es: 'no legal', words: ['no:adv', 'legal:adj'], concepts: [] }];
+    const withWord = { ...legal, answers, steps: [wordStep, ...legal.steps] };
+    const content = { contentVersion: 2, concepts: indexById(CONCEPTS), lexicon: indexById(LEXICON), exercises: [withWord] };
+    await start({ profiles: [profile({ concepts: { 'al-words': { step: 1, due: TODAY, lastUp: null } } })], changes: { content } });
+    click('Start');
+    press(' ');
+    press('1');
+    expect(button('no: no').textContent).toBe('no: no');
+  });
+
+  it('counts "Something else" as missing the main concept', async () => {
+    await startPractising();
+    press(' ');
+    press('3');
+    press(' ');
+    press('1');
+    click('Something else / not sure');
+    expect(saved().answers[1]).toEqual([TODAY, 'go1', 'voy-a', 1, 1]);
+    expect(saved().concepts['voy-a']).toMatchObject({ step: 1, due: '2027-01-11' });
+  });
+
   it('can go back from choosing a part', async () => {
     await startPractising();
     press(' ');

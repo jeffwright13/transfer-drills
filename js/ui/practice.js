@@ -48,11 +48,14 @@ function gradeButtons({ intervals, onGrade }) {
       intervals[grade] !== null && el('small', {}, ` ${inDays(intervals[grade])}`))));
 }
 
-function blameButtons({ exercise, onBlame, onBack }) {
+function blameButtons({ exercise, ruleName, onBlame, onBack }) {
   return el('div', {},
     el('h3', {}, 'Which part went wrong?'),
-    el('div', { class: 'parts' }, blameableParts(exercise).map(({ es, en, concept }) => el('button', {
-      type: 'button', class: 'outline', 'data-focus': concept === exercise.focus && 'part', onclick: () => onBlame(concept),
-    }, spanish(es, 'strong'), `: ${en}`))),
+    el('div', { class: 'parts' },
+      blameableParts(exercise).map(({ es, en, concept }) => el('button', {
+        type: 'button', class: 'outline', 'data-focus': concept === exercise.focus && 'part', onclick: () => onBlame(concept),
+      }, spanish(es, 'strong'), `: ${en}`, ruleName(concept) && el('small', {}, ruleName(concept)))),
+      // The app can't tell what went wrong, so this counts against what the sentence is mainly practising.
+      el('button', { type: 'button', class: 'outline', onclick: () => onBlame(exercise.focus) }, 'Something else / not sure')),
     el('button', { type: 'button', class: 'outline secondary', onclick: onBack }, 'Back'));
 }

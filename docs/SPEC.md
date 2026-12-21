@@ -230,7 +230,8 @@ Nobody needs an account.
 4. The learner chooses **Missed** (`1`), **Slow** (`2`) or **Got it** (`3`). Each button shows when the
    concept would come back, such as "3 days".
 5. After Missed, the build steps become buttons: "Which part went wrong?" The focus is preselected, and
-   `Enter` accepts it. **Back** or `Escape` returns to step 4. An answer with only one part skips this step.
+   `Enter` accepts it. If the concept is a rule, its button also names it, because a mistake often isn't visible in the
+   correct words. **Something else / not sure** counts as missing the focus. **Back** or `Escape` returns to step 4. An answer with only one part skips this step.
 6. **Undo** (`U`) reverses the last grade. The app keeps the profile as it was before that grade and puts
    it back, so the schedule, the log and the word counts all return together.
 
