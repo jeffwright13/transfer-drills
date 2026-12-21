@@ -173,13 +173,33 @@ matches, or `ser` or `estar` is right. Those depend on review.
 includes only `approved` exercises. During private use, `checked` exercises may be included, labelled
 "Not reviewed". Editing an approved exercise returns it to `draft`.
 
-**Report this sentence** saves a note in the profile, which can be exported.
-
 ### 3.6 Which words are included
 
 Only words the course says by the track in question, plus forms made from them by a taught rule. Left out
 until their own block: forms with an untaught change (`continúo`, `muestro`, `quieren`), and `el` with
 masculine nouns (track 27).
+
+### 3.7 Reporting a mistake
+
+Every shown answer has a **Report a problem** link. It opens a Google Form in a new tab, and says so.
+Nobody needs an account.
+
+| Field | Filled in by | Required |
+|---|---|---|
+| Exercise id, prompt, main answer, content version | The app | yes |
+| What's wrong: the Spanish; the English; my answer should count too; not taught by this track; something else | Learner | yes |
+| Details, or the answer they gave | Learner | no |
+| Email, "only if you'd like to hear what happened to your report" | Learner | no |
+
+- The app sends nothing itself. The prefilled values are in the link, and none come from the profile.
+- The form never requires a sign-in or collects email addresses automatically.
+- An email address is used only to reply about that report, and is deleted after the reply. The form says
+  this. Addresses never go into the repo, an issue or a pull request, and are left out when reports are
+  passed on for checking.
+- A GitHub issue form asks the same questions, without the email, for people who prefer it.
+- The form's address is one constant in the app. If it's empty, only the GitHub link is shown.
+- A report is a prompt to check, not a correction. A confirmed one becomes a pull request, and the changed
+  exercise needs approval again.
 
 ## 4. Profiles
 
@@ -260,7 +280,7 @@ A setting adds a text box, with buttons for `á é í ó ú ü ñ ¿ ¡`.
 
 - Capitals, spacing and punctuation are ignored. `ñ` and `n` are always different letters.
 - The last row avoids saying "wrong", because the list of answers may be incomplete. **My answer should
-  count** files a report. The learner can override any suggestion.
+  count** opens the report form (§3.7), with what they typed filled in. The learner can override any suggestion.
 
 ## 6. Examples
 
@@ -290,7 +310,6 @@ sentence.
 | Format | Direction | Contents | Stage |
 |---|---|---|---|
 | Profile backup (`.json`) | Both | Everything for one profile | First release |
-| Reports (`.json`) | Out | Reported sentences | First release |
 | Word list (`.csv`, `.tsv`) | Both | `spanish, english, type, gender, note` | 4 |
 | Anki (`.txt`, tab-separated) | Out | English, Spanish, build, tags | 4 |
 | Listening (`.txt`) | Out | apg-web's `phrase; seconds` lines | 4 |
@@ -348,8 +367,7 @@ the file claims.
   },
   "answers": [["2027-01-15", "ex-0413", "expr-puedo", 3, 1],
               ["2027-01-15", null, "word:own-1", 3, 1]],
-  "base": { "through": null, "concepts": {}, "cards": {}, "totals": {} },
-  "reports": [] }
+  "base": { "through": null, "concepts": {}, "cards": {}, "totals": {} } }
 ```
 
 **Words.** `course` is keyed by lemma and type. `cards` holds the schedule of every starred word, from
@@ -426,7 +444,7 @@ docs/
   the same result every time.
 - `js/ui/` holds no rules about scheduling or tracks.
 - Content and imported text are inserted as text, never as HTML.
-- The app makes no requests to other sites.
+- The app makes no requests to other sites. Links, such as the report form, open only when clicked.
 
 ## Appendix A: Concept map for the first release, tracks 2–14
 

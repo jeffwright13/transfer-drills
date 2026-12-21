@@ -8,12 +8,13 @@ _Living document. Open work comes first; finished stages move to the end with th
 
 | Item | Blocks | Default if undecided |
 |---|---|---|
-| A fluent reviewer | Calling content "approved" | Label it "Not reviewed", and don't publish a hosted app with it |
+| A fluent reviewer | Publishing the app | Keep running it locally, with sentences labelled "Not reviewed" |
+| Create the report form (`SPEC.md` §3.7), owned by the developer | Publishing the app | Offer only the GitHub issue form |
 | `carro`, `coche` or `auto` | Tracks 27 and later | General Latin American, accepting the others |
-| Contact Language Transfer | Announcing the project | Share only the repo link, described as unofficial |
+| Contact Language Transfer | Announcing the app | Share only the repo link, described as unofficial |
 
-The repo is public. The app is run locally until it has approved content; hosting it on GitHub Pages is
-decided with the first release. Fluent speakers among community members are the best chance of finding a
+The repo is public. The app goes on GitHub Pages with the first release, and shows only approved
+sentences there. It needs no API key. Until then it is run locally. Fluent speakers among community members are the best chance of finding a
 reviewer.
 
 ## Biggest risks
@@ -41,6 +42,9 @@ annotations or settle for fewer tracks before building more. Write the result in
 - Storage, profiles, backup and import, in that order, so nothing is saved that can't be backed up.
 - Scheduler, session builder, and the Practice, Home, Concepts, Examples and Words screens.
 - 50–75 exercises, at least four per scheduled concept. All three sizes are represented.
+- The report link and the GitHub issue form.
+- A workflow that publishes to GitHub Pages after the tests pass on `main`. It publishes only the files the
+  app needs, and only approved exercises.
 
 **Done when:** the developer has used it for two weeks. Then review intervals, session length and
 first-showing results, and decide whether to extend the content.
@@ -85,7 +89,8 @@ cases are, and the review checklist covers the others.
 3. Docs match the change.
 4. Review comments addressed, and the developer has approved the merge.
 5. `npm version` on a `chore/bump-vX.Y.Z` branch, then a pull request. Push the tag after the merge.
-6. If deployed, watch the run and check the version shown on the live page.
+6. Watch the deploy run, and check the version shown on the live page.
+7. Send a test report from the live page, and check that it arrives with the right sentence.
 
 ## Process
 
