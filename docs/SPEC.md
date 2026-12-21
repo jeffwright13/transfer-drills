@@ -293,6 +293,22 @@ A setting adds a text box, with buttons for `á é í ó ú ü ñ ¿ ¡`.
 - The last row avoids saying "wrong", because the list of answers may be incomplete. **My answer should
   count** opens the report form (§3.7), with what they typed filled in. The learner can override any suggestion.
 
+### 5.6 Drill-downs
+
+Not built yet. After **Reveal**, the learner can open more detail without leaving the prompt or changing the grade.
+
+| Opened from | Shown |
+|---|---|
+| A word in the answer | Its meaning and form here, its dictionary form, and the concepts it uses with their tracks |
+| A build step | The concept's title and build note, and other sentences the learner has unlocked that use it |
+| **Common mistakes**, under a build step | Typical wrong versions, and why each is wrong |
+
+- Words and build steps use what `lexicon.json` and `concepts.json` already hold. Common mistakes are new text,
+  written for each rule and reviewed by a fluent person like the exercises.
+- Everything is written in advance. The app can't explain an arbitrary answer, which would need an AI service.
+- Nothing shown may depend on a later track than the learner has finished.
+- It works by keyboard and at 360 px wide.
+
 ## 6. Examples
 
 Lists material without a session. Choose a concept or track range, a size (words, phrases, sentences)

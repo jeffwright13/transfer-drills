@@ -41,9 +41,10 @@ One pull request or more per step:
 4. **Preview, `v0.2.0`:** publish to GitHub Pages from a workflow that runs after the tests pass on `main`,
    and copies only the files the app needs. It shows a "sentences not yet reviewed" banner, asks search
    engines not to list it, and isn't announced.
-5. The Home, Concepts, Examples and Words screens.
-6. 50–75 exercises, at least four per scheduled concept.
-7. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
+5. **Drill-downs** (`SPEC.md` §5.6): words and parts first, then common mistakes.
+6. The Home, Concepts, Examples and Words screens.
+7. 50–75 exercises, at least four per scheduled concept.
+8. **Public launch, `v0.3.0`:** the report form, only approved exercises, and no banner.
 
 The developer uses the preview before anyone is asked to review.
 
