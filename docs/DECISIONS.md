@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Accept the transcript without checking it against the audio
+**Decision:** Listening to tracks 2–14 is no longer required to finish Stage 1. `confirmedByEar` stays
+`false` on every concept, and is set only if a person does check one.
+**Rationale:** It would take the maintainer over two hours. Tracks 1–14 of the transcript have been read
+in full, and an error only makes a sentence appear a little early or late, which is easy to correct
+later. The FAQ warns of transcript mistakes, so some should be expected.
+
+---
+
 ## 2026-12-21 — A rule starts where the student first applies it to a new word
 **Decision:** If an example comes earlier, it is a separate `expression`. `intento` is one at 6, and the
 `-o` rule starts at 10. The lexicon has only words the course says, plus forms made by taught rules.

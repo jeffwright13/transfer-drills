@@ -431,7 +431,7 @@ docs/
 ## Appendix A: Concept map for the first release, tracks 2–14
 
 A summary of `data/concepts.json`, which is what the app uses and also holds the build notes. It comes
-from reading tracks 1–14 of the transcript in full, and isn't confirmed by ear yet. **Focus** marks the 12
+from reading tracks 1–14 of the transcript in full, and hasn't been checked against the audio. **Focus** marks the 12
 concepts proposed for scheduling first; the rest support them.
 
 | Track | Kind | Concepts | Focus |
