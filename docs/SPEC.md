@@ -341,6 +341,9 @@ either list. Unstarring a word keeps its card, so starring it again resumes.
 condensed, `base` is empty. Condensing replays the oldest rows into `base`, sets `through` to the last
 date covered, and adds their grade counts to `totals`, per concept or word.
 
+Renamed, split and merged concept ids (`data/aliases.json`) are translated in `base` as well as in
+`answers`. Otherwise progress that has been condensed would be lost.
+
 - **Size.** A row is about 45 characters, so 20 answers a day is roughly 330,000 characters a year.
   Browsers usually allow about five million per site, and GitHub Pages projects under one account share
   it. At 20,000 rows the app suggests an export and offers to condense the oldest rows into totals.
