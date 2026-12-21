@@ -22,7 +22,7 @@ The source is the volunteer transcript linked from Language Transfer's FAQ (2019
 90 tracks). A script split it by track and searched for the first use of each form. I read the
 surrounding passage for most rules, and the opening of every track.
 
-**Limits.** It was not read end to end. The FAQ warns that volunteer transcripts "can often contain a
+**Limits.** Tracks 1–14 were later read in full. The rest was only searched. The FAQ warns that volunteer transcripts "can often contain a
 great many mistakes". First use is not always where something is taught. Every track number is a draft
 until confirmed by listening.
 
@@ -62,6 +62,18 @@ It agrees with the transcript on the compound past (21), `estar` and `ser` (29, 
 
 | Pronoun before the verb | Found while checking the PR #1 review: `lo quiero ver` is at 11, not 12 |
 | Two pronouns attached to an infinitive | Same check: first used at 25. The review put it at 12, where the transcript has them only before the verb |
+
+Reading tracks 1–14 in full, on 2026-12-21, moved these entries in our own map:
+
+| Concept | Was | Now | Why |
+|---|---|---|---|
+| `-o` for "I" | 6 | 10 | Only `intento` is said at 6. New verbs get the ending at 10 |
+| Pronoun on an infinitive | 5 | 4 | `prepararme` comes before `te` and `lo` |
+| `-es` for informal "you" | 12 | 13 | Described at 12, first produced at 13 (`haces`) |
+| `te quiero` | 4 | 7 | Given at 4, first asked of the student at 7 |
+| `voy` alone, before `voy a` | missing | 6 | |
+| Questions | missing | 8 | Without it, "¿Es normal?" would have been allowed at 2 |
+| The English j sound; silent h | missing | 3; 6 | Needed for `general` and `habitual` |
 
 Every round of checking has found errors. Expect more, which is why Stage 1 includes listening.
 

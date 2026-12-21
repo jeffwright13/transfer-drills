@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Run tests with coverage
         run: npm run test:coverage
+      - name: Check content
+        run: npm run check:content
       # Only runtime dependencies could reach users, so only those can fail the build.
       - name: Audit runtime dependencies
         run: npm audit --omit=dev

@@ -1,5 +1,8 @@
 // A small invented curriculum and lexicon. Track numbers follow SPEC.md Appendix A and B.
-const concept = (id, kind, track) => ({ id, kind, track, title: id });
+const concept = (id, kind, track) => ({
+  id, kind, track, title: id, unit: 'test', build: 'How it is built.',
+  evidence: { source: 'invented', confirmedByEar: false, note: '' },
+});
 
 export const CONCEPTS = [
   concept('al-words', 'rule', 2),
@@ -14,6 +17,7 @@ export const CONCEPTS = [
   concept('word-yo', 'word', 5),
   concept('pres-o', 'rule', 6),
   concept('voy-a', 'rule', 7),
+  concept('question', 'rule', 8),
   concept('expr-quiere', 'expression', 8),
   concept('word-manana', 'word', 10),
   concept('pron-before-verb', 'rule', 11),

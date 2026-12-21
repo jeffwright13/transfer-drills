@@ -2,8 +2,8 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stage 0 done. Stage 1 is under way: the checker is
-> built. **Next:** the concepts and lexicon for tracks 2–14.
+> **Status, 2026-12-21:** design final, Stage 0 done. Stage 1 is built: the checker, and the
+> concepts and words for tracks 2–14. **Next:** the developer confirms the map by ear, then Stage 2.
 
 ## Needed from the developer
 
@@ -24,7 +24,7 @@ reviewer.
    before the interface is built.
 2. **The checker gives false confidence.** It can miss a construction. Tests with deliberate mistakes,
    and human review, are the protection.
-3. **The track map is still a draft.** Two rounds of checking each found errors.
+3. **The track map is still a draft.** Every round of checking has found errors.
 4. **Scheduling by concept is unproven.** The answer log allows it to be judged and replaced.
 
 ## Stages
