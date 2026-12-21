@@ -230,6 +230,19 @@ describe('practice', () => {
     expect(saved().answers).toHaveLength(1);
   });
 
+  it.each([['u', 'legal (1)'], ['Escape', '1 answered']])('finishes cleanly while choosing a part, then %s', async (key, expected) => {
+    await startPractising();
+    press(' ');
+    press('3');
+    press(' ');
+    press('1');
+    click('Finish now');
+    press(key);
+    expect(text()).toContain(expected);
+    expect(document.querySelectorAll('h2')).toHaveLength(1);
+    expect(saved().answers).toHaveLength(key === 'u' ? 0 : 1);
+  });
+
   it('does not ask which part when there is only one', async () => {
     await startPractising();
     press(' ');
@@ -347,6 +360,28 @@ describe('two tabs', () => {
   });
 });
 
+describe('a profile that is busy in another tab', () => {
+  const eva = () => profile({ id: 'p2', name: 'Eva', finishedTrack: 2 });
+  const locks = { request: async (name, options, callback) => callback(name === 'td_profile_p1' && !options.steal ? null : {}) };
+  beforeEach(() => start({ profiles: [profile(), eva()], changes: { locks } }));
+
+  it('can be left alone by switching to another profile', async () => {
+    click('Switch to Eva');
+    await vi.waitFor(() => expect(env.header.textContent).toContain('Eva'));
+  });
+
+  it('can be left alone by creating a profile, and that can be cancelled', async () => {
+    click('New profile');
+    expect(text()).not.toContain('Welcome');
+    click('Cancel');
+    await vi.waitFor(() => expect(text()).toContain('open in another tab'));
+    click('New profile');
+    fill('Your name', 'Leo');
+    submit('Create');
+    await vi.waitFor(() => expect(env.header.textContent).toContain('Leo'));
+  });
+});
+
 describe('profiles', () => {
   const eva = () => profile({ id: 'p2', name: 'Eva', finishedTrack: 2 });
   const chooseFile = (contents) => {
@@ -438,6 +473,21 @@ describe('profiles', () => {
     chooseFile('hello');
     await vi.waitFor(() => expect(document.querySelector('[role=alert]').textContent).toContain("isn't a transfer-drills backup"));
     expect(env.store.list()).toHaveLength(1);
+  });
+
+  it('does nothing when choosing a backup is cancelled', async () => {
+    const rejections = [];
+    const note = (reason) => rejections.push(reason);
+    process.on('unhandledRejection', note);
+    await start({ profiles: [profile()] });
+    click('Profiles');
+    const input = document.querySelector('input[type=file]');
+    Object.defineProperty(input, 'files', { value: [] });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((resolve) => { setTimeout(resolve, 10); });
+    process.off('unhandledRejection', note);
+    expect(rejections).toEqual([]);
+    expect(document.querySelector('[role=alert]')).toBeNull();
   });
 
   it('adds another profile', async () => {

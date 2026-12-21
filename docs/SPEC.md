@@ -439,7 +439,7 @@ preview, and Profiles becomes part of Settings.
 - Home says so when no sentence is available for the learner's track, and which track the first one needs.
 - A banner says the sentences aren't reviewed, until every published exercise is `approved`.
 - If saving fails, a message stays until a save works, and offers a backup of what is on screen.
-- A profile open in another tab shows only **Use it here**.
+- A profile open in another tab shows **Use it here**, or lets the learner switch to or create another.
 - Saved data that can't be read can be downloaded as it is.
 - Works from 360 px wide and entirely by keyboard. Results are never shown by color alone.
 - Spanish text is marked `lang="es"`.

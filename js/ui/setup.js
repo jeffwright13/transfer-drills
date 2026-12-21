@@ -13,7 +13,10 @@ export function trackPicker(selected, onchange) {
 
 /** A file picker that hands over the text of the chosen backup. */
 export function restorePicker(onImport) {
-  const onchange = async ({ target }) => onImport(await target.files[0].text());
+  const onchange = async ({ target }) => {
+    const [file] = target.files;
+    if (file) onImport(await file.text()); // there is none if choosing was cancelled
+  };
   return el('label', {}, 'Restore a backup', el('input', { type: 'file', accept: '.json,application/json', onchange }));
 }
 

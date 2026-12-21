@@ -1,6 +1,13 @@
 import { el } from './dom.js';
 import { damagedProfiles, restorePicker } from './setup.js';
 
+/** One button for each profile that can be switched to. */
+export function switchButtons(profiles, onSwitch) {
+  return profiles.map(({ id, name, finishedTrack }) => el('p', {},
+    el('button', { type: 'button', class: 'secondary', onclick: () => onSwitch(id) }, `Switch to ${name}`),
+    ` Track ${finishedTrack}`));
+}
+
 /** The open profile's settings and backup, and switching to others. */
 export function profilesScreen(view) {
   const { profile, others, damaged, isDeleting } = view;
@@ -13,9 +20,7 @@ export function profilesScreen(view) {
     el('button', { type: 'button', onclick: view.onExport }, 'Download a backup'),
     restorePicker(view.onImport),
     el('h3', {}, 'Other profiles'),
-    others.map(({ id, name, finishedTrack }) => el('p', {},
-      el('button', { type: 'button', class: 'secondary', onclick: () => view.onSwitch(id) }, `Switch to ${name}`),
-      ` Track ${finishedTrack}`)),
+    switchButtons(others, view.onSwitch),
     damagedProfiles(damaged, view.onDownloadDamaged),
     el('button', { type: 'button', class: 'secondary', onclick: view.onNew }, 'New profile'),
     el('h3', {}, 'Delete'),

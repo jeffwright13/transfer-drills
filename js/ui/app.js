@@ -11,7 +11,7 @@ import { watchOwner } from '../storage/store.js';
 import { el } from './dom.js';
 import { homeScreen } from './home.js';
 import { blameableParts, practiceScreen } from './practice.js';
-import { profilesScreen } from './profiles.js';
+import { profilesScreen, switchButtons } from './profiles.js';
 import { gitHubReportUrl } from './report.js';
 import { setupScreen } from './setup.js';
 import { summarize, summaryScreen } from './summary.js';
@@ -92,20 +92,23 @@ export function createApp(env) {
   }
 
   const damaged = () => store.list().filter(({ status }) => status !== 'ok');
+  const usable = () => store.list().filter(({ status }) => status === 'ok');
 
   const screens = {
     setup: () => setupScreen({
-      isFirst: !profile,
+      isFirst: usable().length === 0,
       damaged: damaged(),
       onCreate: create,
       onImport: restore,
       onDownloadDamaged: downloadDamaged,
-      onCancel: profile && goToProfiles,
+      onCancel: profile ? goToProfiles : usable().length > 0 && openAny,
     }),
     busy: () => el('section', {},
       el('h2', { tabindex: -1 }, 'This profile is open in another tab'),
       el('p', {}, 'Only one tab at a time can use a profile, so that they don’t overwrite each other.'),
-      el('button', { type: 'button', onclick: () => openProfile(screen.id, { steal: true }) }, 'Use it here')),
+      el('button', { type: 'button', onclick: () => openProfile(screen.id, { steal: true }) }, 'Use it here'),
+      switchButtons(usable().filter(({ id }) => id !== screen.id), (id) => openProfile(id)),
+      el('button', { type: 'button', class: 'secondary', onclick: () => show('setup') }, 'New profile')),
     home: () => homeScreen({
       finishedTrack: profile.finishedTrack,
       due: countDue(profile, catalog, today()),
@@ -119,7 +122,7 @@ export function createApp(env) {
     summary: summaryView,
     profiles: () => profilesScreen({
       profile,
-      others: store.list().filter(({ id, status }) => status === 'ok' && id !== profile.id),
+      others: usable().filter(({ id }) => id !== profile.id),
       damaged: damaged(),
       isDeleting: screen.isDeleting,
       onSave: saveSettings,
@@ -208,7 +211,7 @@ export function createApp(env) {
     return true;
   }
 
-  const takenNames = () => store.list().filter(({ status }) => status === 'ok').map(({ name }) => name);
+  const takenNames = () => usable().map(({ name }) => name);
 
   function addAndOpen(next) {
     const result = store.add(next);
@@ -278,8 +281,8 @@ export function createApp(env) {
 
   /** Open the profile used last, or any other, or offer to create one. */
   function openAny() {
-    const usable = store.list().filter(({ status }) => status === 'ok');
-    const chosen = usable.find(({ id }) => id === store.device().activeProfile) ?? usable[0];
+    const profiles = usable();
+    const chosen = profiles.find(({ id }) => id === store.device().activeProfile) ?? profiles[0];
     if (chosen) return openProfile(chosen.id);
     show('setup');
     return undefined;
@@ -324,7 +327,7 @@ export function createApp(env) {
       onBlame: (concept) => grade(GRADES.MISSED, concept),
       onBack: () => setPhase('answer'),
       onUndo: state.previous && undoLast,
-      onFinish: () => show('summary'),
+      onFinish: finish,
     });
   }
 
@@ -337,6 +340,11 @@ export function createApp(env) {
   function setPhase(phase) {
     practice.phase = phase;
     render(phase === 'blame' ? 'part' : null);
+  }
+
+  function finish() {
+    practice.phase = 'prompt'; // or the summary's keys would act as if a part were still being chosen
+    show('summary');
   }
 
   function chooseGrade(value) {
