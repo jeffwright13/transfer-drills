@@ -115,6 +115,9 @@ Content is static JSON in `data/`, the same for every profile. Static hosting ca
 - `words` holds lexicon ids. `+` joins an attached pronoun, also by id, so `+se:refl` and the `se` that
   replaces `le` stay distinct.
 - Each answer's `concepts` lists what its single words don't show, such as where a pronoun goes.
+- `answers` lists the natural ways to say it, not every correct one. Left out: `yo`, `él` or `ella` where
+  they add no emphasis, and mixed pronoun placement across two clauses. Typing (§5.5) will need to accept
+  these by rule.
 - `cues` settle what English leaves open: formal or informal "you", the gender of "it", which past.
 - On the draft map this example is track 13: `mañana` 10, `vender` 12, `puedo` 13.
 

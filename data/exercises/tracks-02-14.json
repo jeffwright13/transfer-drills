@@ -145,7 +145,9 @@
     "cues": ["you = informal"],
     "answers": [
       {"es": "Voy a mostrarte algo mañana.", "words": ["ir-a:pres.1s", "mostrar:inf+te:obj", "algo:pron", "mañana:adv"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
-      {"es": "Te voy a mostrar algo mañana.", "words": ["te:obj", "ir-a:pres.1s", "mostrar:inf", "algo:pron", "mañana:adv"], "concepts": ["inf-after-verb", "pron-before-verb"]}
+      {"es": "Te voy a mostrar algo mañana.", "words": ["te:obj", "ir-a:pres.1s", "mostrar:inf", "algo:pron", "mañana:adv"], "concepts": ["inf-after-verb", "pron-before-verb"]},
+      {"es": "Mañana voy a mostrarte algo.", "words": ["mañana:adv", "ir-a:pres.1s", "mostrar:inf+te:obj", "algo:pron"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "Mañana te voy a mostrar algo.", "words": ["mañana:adv", "te:obj", "ir-a:pres.1s", "mostrar:inf", "algo:pron"], "concepts": ["inf-after-verb", "pron-before-verb"]}
     ],
     "focus": "voy-a",
     "steps": [
@@ -394,14 +396,17 @@
   {
     "id": "ex-0026",
     "size": "sentence",
-    "prompt": "I can't wait.",
+    "prompt": "I can't wait for them now.",
+    "cues": ["them = men, or a mixed group"],
     "answers": [
-      {"es": "No puedo esperar.", "words": ["no:adv", "poder:pres.1s", "esperar:inf"], "concepts": ["inf-after-verb"]}
+      {"es": "No puedo esperarlos ahora.", "words": ["no:adv", "poder:pres.1s", "esperar:inf+los:obj", "ahora:adv"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
+      {"es": "No los puedo esperar ahora.", "words": ["no:adv", "los:obj", "poder:pres.1s", "esperar:inf", "ahora:adv"], "concepts": ["inf-after-verb", "pron-before-verb"]}
     ],
     "focus": "expr-puedo",
     "steps": [
       {"es": "No puedo", "en": "I can't", "concept": "expr-puedo"},
-      {"es": "esperar", "en": "wait", "concept": "word-esperar"}
+      {"es": "esperarlos", "en": "wait for them; no word for \"for\"", "concept": "pron-on-infinitive"},
+      {"es": "ahora", "en": "now", "concept": "word-ahora"}
     ],
     "review": {"status": "checked"}
   },
