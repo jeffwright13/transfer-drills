@@ -3,7 +3,7 @@ import { FIRST_TRACK, LAST_TRACK, isText } from '../core/curriculum.js';
 const MAX_NAME_LENGTH = 60;
 const LAST_STEP = 6;
 const LAST_GRADE = 4;
-const ALL_FLAGS = 7;
+const ALL_FLAGS = 15;
 const DEFAULT_SETTINGS = { sessionLength: 15, newPerSession: 3, collectWords: true };
 
 /**

@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — The answer log records when a part other than the focus was blamed
+**Decision:** A fourth flag, 8, marks a miss charged to a part of the sentence that isn't its focus. A missed
+retry isn't repeated, and free practice never starts a concept.
+**Rationale:** A missed focus starts a schedule, but a missed part that isn't scheduled doesn't. The log alone
+couldn't tell them apart, so rebuilding from it could give a different schedule. It was added before anyone
+had saved data, so nothing needs upgrading.
+
+---
+
 ## 2026-12-21 — Publish a preview before review, and tag at the preview and the launch
 **Decision:** Once the Practice screen works, the app goes on GitHub Pages as an unannounced preview with a
 banner saying its sentences aren't reviewed. That is `v0.2.0`. The public launch, with only approved

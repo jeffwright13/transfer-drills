@@ -50,7 +50,7 @@ describe('validateProfile', () => {
     ['a bad card', (p) => { p.words.cards['own-1'].step = 0; }, /words.cards.*own-1/],
     ['answers that are not a list', (p) => { p.answers = {}; }, /answers/],
     ['an unknown grade', (p) => { p.answers[0][3] = 5; }, /answers.*row 1/],
-    ['an unknown flag', (p) => { p.answers[1][4] = 8; }, /answers.*row 2/],
+    ['an unknown flag', (p) => { p.answers[1][4] = 16; }, /answers.*row 2/],
     ['a short row', (p) => { p.answers[0].pop(); }, /answers.*row 1/],
     ['missing base', (p) => { delete p.base; }, /base/],
     ['bad totals', (p) => { p.base.totals['expr-puedo'] = [1, 2]; }, /base.totals.*expr-puedo/],

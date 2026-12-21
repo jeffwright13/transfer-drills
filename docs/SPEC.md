@@ -1,7 +1,7 @@
 # transfer-drills: Feature Spec
 
 _Living document. The checker (§3.4), the concepts and words for tracks 2–14, 30 trial exercises, and the
-storage and backup code (§8, §9) exist, without screens yet. The rest is the intended design. Reasons are in
+storage, backup and scheduling code (§5.1 to §5.3, §8, §9) exist, without screens yet. The rest is the intended design. Reasons are in
 `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
 ## 1. Terms
@@ -64,7 +64,8 @@ Content is static JSON in `data/`, the same for every profile. Static hosting ca
 - Ids never change meaning. If a concept is renamed, split or merged, `data/aliases.json` maps the old
   id to a list of new ones, such as `{ "old-id": ["new-a", "new-b"] }`. After a split, every new concept
   inherits the old step and due date. After a merge, the lowest step and earliest due date win. Old
-  answers keep the old id and are translated when read.
+  answers keep the old id and are translated when read. **Not built yet.** A test keeps `aliases.json` empty
+  until it is.
 - `unit` only groups concepts on screen.
 
 ### 3.2 Lexicon entry
@@ -248,7 +249,8 @@ One record per concept. Steps 1–6 are 1, 3, 7, 14, 30 and 60 days.
 - Only the focus moves up. After a miss, the part the learner picked moves down instead of the focus.
   If that part isn't scheduled yet, the miss is logged and nothing else changes.
 - A missed concept returns 3–5 prompts later in the same session, in a different sentence if possible.
-  That retry is logged but doesn't change the schedule.
+  That retry is logged but doesn't change the schedule, and isn't repeated if missed again. If the sentence
+  was already coming up as extra practice, it is moved forward.
 - Dates are local calendar dates. "At most once a day" compares with the last date recorded. If the
   clock moves backwards, that later date still counts, so travelling west can't add a second step.
 - A concept is scheduled only if it has at least four available exercises with it as focus. Others
@@ -261,13 +263,14 @@ One record per concept. Steps 1–6 are 1, 3, 7, 14, 30 and 60 days.
 3. If there is room, extra practice on the weakest recent concepts. These follow the free practice rule
    below.
 4. For each concept, prefer an exercise never shown, then the one shown longest ago.
-5. Avoid the same focus twice in a row.
+5. Avoid the same focus twice in a row, and never repeat an exercise except as a retry.
 
 Reviews beyond the session length wait, with no penalty. With the small first release, sentences will
 repeat; the app says when a concept has no new sentences left.
 
 **Free practice** covers a chosen concept, unit or track range. Correct answers don't change the
-schedule. A miss makes the concept due tomorrow.
+schedule. A miss makes the concept due tomorrow, unless it is due sooner. Free practice never starts a new
+concept.
 
 ### 5.4 Session summary
 
@@ -384,8 +387,9 @@ either list. Unstarring a word keeps its card, so starring it again resumes.
 
 - What was charged is a concept id, or `word:` and a key for a word card, which has no exercise.
 - Grades are 1 Missed, 2 Slow, 3 Got it, and 4 for "I know this", which has no exercise either.
-- Flags are added together: 1 first showing, 2 same-session retry, 4 free practice. These numbers never
-  change meaning.
+- Flags are added together: 1 first showing, 2 same-session retry, 4 free practice, 8 the learner blamed a
+  part other than the focus. These numbers never change meaning. Without the last one, a replay couldn't
+  tell a new concept that was missed from a part that isn't scheduled.
 
 **Rebuilding.** Schedules are always the result of replaying `answers` on top of `base`. Until rows are
 condensed, `base` is empty. Condensing replays the oldest rows into `base`, sets `through` to the last
@@ -437,7 +441,7 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
 index.html
 css/            pico.min.css (kept in the repo), main.css
 data/           concepts, lexicon, aliases, version, exercises/
-js/core/        text, curriculum, lexicon, checker, scheduler, session, answer
+js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, answer
 js/storage/     profile, store, lock, backup
 js/ui/          one module per screen
 js/app.js       startup and navigation
