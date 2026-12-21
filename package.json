@@ -1,0 +1,26 @@
+{
+  "name": "transfer-drills",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Extra practice for learners of Language Transfer's Complete Spanish. Unofficial.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeffwright13/transfer-drills.git"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath hooks || true",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

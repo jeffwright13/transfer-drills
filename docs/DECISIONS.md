@@ -1,0 +1,163 @@
+# transfer-drills: Decision Log
+
+_One entry per meaningful architectural or design choice._
+
+_Order: newest first, including within a date. To add an entry, insert it and a `---` line after it
+just above the first `## ` heading below._
+
+_Entries are immutable once written, with one exception: when a later decision overturns an entry,
+add one line under its heading, `**Superseded by:** <date> — <title>` (or `**Superseded in part
+by:**`), and change nothing else. Refer to other entries by date and title._
+
+---
+
+## 2026-12-21 — Each answer has its own concepts and track
+**Decision:** Concepts that single words don't show are listed per answer, not per exercise. The main
+answer sets the exercise's track. An alternative may belong to a later track, and is hidden until the
+learner gets there.
+**Rationale:** Devin's review of PR #1 showed that the spec's own example failed the checker, because its
+two answers place the pronoun differently. The earlier design also rejected any alternative from a later
+track. That would lose good answers: `voy a venderlo` and `lo voy a vender` are both right, but rely on
+different rules. In typing practice, a hidden alternative still counts as correct.
+
+---
+
+## 2026-12-21 — Saves check which tab owns the profile
+**Decision:** Besides the browser lock, each open profile has an owner token that is checked before every
+save. Where locks aren't available, the token and the `storage` event are used alone.
+**Rationale:** The review said that a tab isn't told when its lock is stolen. A test in Chrome showed
+that it is (`RESEARCH.md` §5), so no extra messaging was added. The review was right that a sleeping tab
+could still save first, and that locks are missing outside HTTPS and localhost. A small gap remains, and
+is accepted because it needs one person to grade in two tabs at the same moment.
+
+---
+
+## 2026-12-21 — Public repo from the start, under the MIT license
+**Decision:** The source is public before the app works, with the MIT license the maintainer's other
+projects use. Hosting the app is a separate, later decision.
+**Rationale:** The maintainer plans to share it with the Spanish-learning community, which may also
+supply the fluent reviewers the project needs. No course text or audio is in the repo, and
+`.gitignore` blocks the likely file types. The remaining risk is that Language Transfer objects, so
+they should be contacted before it is announced.
+
+---
+
+## 2026-12-21 — The commit hook installs itself
+**Decision:** `hooks/pre-commit` is tracked, and the `prepare` script in `package.json` points git at it
+on every `npm install`.
+**Rationale:** Git doesn't copy hooks to a new clone, so a hook that needs a manual step gets
+forgotten. husky does the same job but would add a dependency for one line.
+
+---
+
+## 2026-12-21 — Build the smaller version of design A, with features from design B
+**Decision:** Two independent designs were compared by a third model with the authors hidden. This
+design is A, reduced to a first release of 50–75 exercises on tracks 2–14. It takes from B: automatic
+word collection with encounter counts, search and related exercises; the next review interval beside
+each grade; a session summary and an always-visible profile label; shareable drill packs; and a
+release checklist.
+**Rationale:** The review preferred A for computing each exercise's track, which B left to the author
+to declare. It found B cheaper to get running and better at collecting words. Each factual correction
+was checked against the transcript before being adopted (`RESEARCH.md` §3). **Bias to note:** A's
+author also wrote this final version.
+
+---
+
+## 2026-12-21 — Limit content by track, and separate set expressions from rules
+**Decision:** Each concept has the track that introduces it and a kind: `word`, `expression` or
+`rule`. It counts as taught when the teacher first asks the student to produce it. An expression
+unlocks only itself; a rule unlocks everything it can form.
+**Rationale:** The original spec unlocks 11 groups, several placed wrongly. A track per concept is
+finer and easier to correct. The kinds are needed because the course often uses a form before
+explaining it: `quiere` at track 8, but the `-e` ending in general at 12. Without them, the app would
+either withhold `quiere` or allow `vende` too early.
+
+---
+
+## 2026-12-21 — Code computes each exercise's track; review covers what code can't
+**Superseded in part by:** 2026-12-21 — Each answer has its own concepts and track
+**Decision:** Every word of every answer is annotated and matched to a lexicon entry that names the
+concepts it needs. The checker rebuilds the sentence from the annotations, so they can't disagree
+with the text. Recognized constructions add concepts. The highest track wins. One JavaScript checker
+serves the command line, CI and the app.
+**Rationale:** Both the original spec and design B gave `¿Es constantemente legal para mí?` track 3,
+though `para mí` comes at 39. A declared number can't catch that. The checker does not prove a
+sentence is suitable: an unrecognized construction or unnatural Spanish can pass, so a person approves
+each exercise. The cost is maintaining the lexicon, which the content trial measures first.
+
+---
+
+## 2026-12-21 — Schedule concepts, not sentences
+**Decision:** Spaced repetition keeps one record per concept, and each review uses a different
+sentence where one is available. A concept is scheduled only once it has at least four exercises.
+Words the learner stars are scheduled separately as word cards.
+**Rationale:** Repeating a sentence trains memory of that sentence. krashen and hablabot removed
+spaced repetition for reasons that don't apply here (`RESEARCH.md` §4). The trade-off is a noisier
+measure, because each review differs in difficulty. This is a reasoned bet, not a proven method.
+
+---
+
+## 2026-12-21 — A cautious fixed ladder: 1, 3, 7, 14, 30, 60 days
+**Decision:** The first success schedules a review for the next day. "Got it" moves up a step, "Slow"
+repeats the step and "Missed" drops two. The learner can mark a concept as already known, which places
+it at 14 days.
+**Rationale:** The draft jumped to seven days after one success, which the review called optimistic;
+one correct answer is weak evidence. "Already known" covers learners who start late in the course.
+SM-2 and FSRS model memory of one fixed card, which this is not.
+
+---
+
+## 2026-12-21 — Keep every graded answer
+**Decision:** The profile keeps a compact log of every graded answer, including whether the sentence
+was new to the learner. Schedules are stored too, and can be rebuilt from the log.
+**Rationale:** The draft claimed the scheduler could be changed later without losing history, but it
+kept only ten grades per concept. The log makes the claim true, and it gives the measure in
+`BRIEF.md`: success on first showing. The review suggested reserving sentences just for testing. With
+so few sentences, logging first showings gives similar evidence without holding any back.
+
+---
+
+## 2026-12-21 — One saved record per profile, open in one tab at a time
+**Superseded in part by:** 2026-12-21 — Saves check which tab owns the profile
+**Decision:** A profile is a single `localStorage` value containing everything. A browser lock lets one
+tab at a time use it. Unreadable data is left where it is, and the app refuses to write to it.
+**Rationale:** Separate keys can be left half-updated, and re-reading before a save doesn't prevent two
+tabs overwriting each other, because `localStorage` has no locking. One value is saved completely or
+not at all, and deleting a profile is one operation. Leaving damaged data in place is safer than
+copying it, since the copy can fail when storage is full. The cost is rewriting the whole record on
+each answer, which is acceptable at the expected size.
+
+---
+
+## 2026-12-21 — Say it aloud and self-grade; typing comes later and is optional
+**Decision:** The first release is think, say, reveal, grade. Typing is added in Stage 4 as a setting.
+**Rationale:** This is how the course works, and it practises speaking. Typing catches endings and
+accents that self-grading misses, but needs careful checking so that valid answers aren't marked wrong.
+
+---
+
+## 2026-12-21 — Personal words may exceed the course; grammar may not
+**Decision:** Learners can add any word, labelled "yours", and practise it on word cards. Added words
+never unlock grammar. Putting them into sentences is deferred with no design committed.
+**Rationale:** Useful words are personal, but grammar order is what the course is built on. The draft
+would have filled gaps in sentences by word type and gender. The review pointed out that this can still
+produce nonsense, and it is right.
+
+---
+
+## 2026-12-21 — AI generation is deferred
+**Decision:** The app ships reviewed sentences only. AI generation with the learner's own key is not
+planned in detail. If it is built, output must pass the checker and be labelled "Not reviewed".
+**Rationale:** It isn't needed to find out whether the core idea works. A learner can't be asked to
+spot grammar they haven't met. Model details would also be out of date by then.
+
+---
+
+## 2026-12-21 — Vanilla JavaScript for the app, Python for offline content tools
+**Decision:** The app uses plain modules with JSDoc types, Pico CSS kept in the repo, Vitest and GitHub
+Pages. Python tools search the transcript, draft lexicon entries and report coverage. Python never
+decides whether an exercise is allowed.
+**Rationale:** The original spec asks for React and TypeScript. The app has one interactive screen and
+a few lists, so a toolchain would cost more than it saves, and this matches krashen and apg-web. Python
+is the developer's stronger language and suits text work. Keeping one checker avoids two versions of
+the rules drifting apart.
