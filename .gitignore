@@ -1,0 +1,21 @@
+# Dependencies and generated files
+node_modules/
+coverage/
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Editors, OS and local agent settings
+.DS_Store
+.vscode/
+.claude/settings.local.json
+
+# Secrets
+.env
+.env.*
+
+# Course material must never be committed (docs/RESEARCH.md, Rights)
+*.pdf
+*.mp3
+sources/
+transcript*
