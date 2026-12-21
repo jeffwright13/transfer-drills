@@ -7,8 +7,9 @@ export function trackPicker(selected, onchange) {
   for (let track = FIRST_TRACK; track <= LAST_TRACK; track += 1) {
     options.push(el('option', { value: track, selected: track === selected }, `Track ${track}`));
   }
-  return el('label', {}, 'The last track you finished',
-    el('select', { name: 'track', 'data-focus': 'track', onchange }, options));
+  return el('label', {}, 'Highest track you’ve finished',
+    el('select', { name: 'track', 'data-focus': 'track', onchange }, options),
+    el('small', {}, 'Listening again to an earlier track doesn’t change this.'));
 }
 
 /** A file picker that hands over the text of the chosen backup. */

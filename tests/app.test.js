@@ -86,11 +86,15 @@ describe('first run', () => {
 
   it('asks for a name and finished track, then offers a session', async () => {
     fill('Your name', 'Ana');
-    fill('last track', '14');
+    fill('Highest track', '14');
     submit('Create');
     await vi.waitFor(() => expect(text()).toContain('Start'));
     expect(env.header.textContent).toMatch(/Ana.*track 14/i);
     expect(saved('id-1')).toMatchObject({ name: 'Ana', finishedTrack: 14, createdAt: TODAY });
+  });
+
+  it('says that listening again to an earlier track does not count', () => {
+    expect(field('Highest track').closest('label').textContent).toContain('again');
   });
 
   it('explains a missing name and saves nothing', () => {
@@ -111,7 +115,7 @@ describe('home', () => {
 
   it('unlocks sentences as soon as the finished track changes, and saves it', async () => {
     await start({ profiles: [profile({ finishedTrack: 1 })] });
-    fill('last track', '14');
+    fill('Highest track', '14');
     expect(button('Start')).toBeTruthy();
     expect(saved().finishedTrack).toBe(14);
   });
@@ -574,7 +578,7 @@ describe('profiles', () => {
     click('Profiles');
     click('New profile');
     fill('Your name', 'Ana');
-    fill('last track', '5');
+    fill('Highest track', '5');
     submit('Create');
     await vi.waitFor(() => expect(env.header.textContent).toContain('Ana (2)'));
   });
