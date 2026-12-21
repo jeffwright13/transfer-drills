@@ -95,6 +95,10 @@ describe('the real content in data/', () => {
 
   it('has no problems', () => expect(findContentProblems(real)).toEqual([]));
 
+  it('has no aliases, because nothing applies them to saved profiles yet (SPEC.md §3.1)', () => {
+    expect(real.aliases).toEqual({});
+  });
+
   it.each([
     ['intentar:pres.1s', 6], ['cancelar:pres.1s', 10], ['querer:pres.3s', 8], ['tener:pres.1s', 10],
     ['hablar:pres.2s', 11], ['vender:pres.3s', 12], ['vender:pres.2s', 13], ['poder:pres.1s', 13],
