@@ -1,0 +1,416 @@
+# transfer-drills: Feature Spec
+
+_Living document. Nothing is built yet, so this describes the intended design. Reasons are in
+`DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
+
+## 1. Terms
+
+| Term | Meaning |
+|---|---|
+| **Track** | A numbered audio lesson, 1–90 |
+| **Concept** | One thing the course teaches: a word, a set expression or a rule |
+| **Lexicon** | The Spanish word forms the app knows, each with the concepts it needs |
+| **Exercise** | An English prompt, its Spanish answers and its build steps |
+| **Focus** | The one concept an exercise is mainly practising |
+| **Finished track** | The last track the learner has completed, set by the learner |
+
+## 2. The rule
+
+> An exercise is available only if its track is at or below the learner's finished track. Its track
+> is the highest one among all the concepts it uses.
+
+Code computes the track. Authors never type it in.
+
+**When something counts as taught:** at the track where the teacher first asks the student to produce
+it. Hearing it in passing doesn't count.
+
+## 3. Content
+
+Content is static JSON in `data/`, the same for every profile. `data/version.json` holds the content
+version.
+
+### 3.1 Concept
+
+```json
+{
+  "id": "stem-o-ue",
+  "kind": "rule",
+  "title": "o splits to ue under stress",
+  "track": 16,
+  "unit": "present",
+  "build": "Stress falls on the o, so it splits: dormir → duermo. Not in nosotros: dormimos.",
+  "evidence": { "source": "transcript-2019", "confirmedByEar": false, "note": "" }
+}
+```
+
+| Kind | Unlocks | Example |
+|---|---|---|
+| `word` | That word | `pero` |
+| `expression` | That form only | `quiere` at 8, before the `-e` ending is taught |
+| `rule` | Every form it can make from known words | `-e/-en` at 12 |
+
+- `note` records anything that qualifies the track number, in our own words, never as a transcript
+  excerpt.
+- Ids never change meaning. If a concept is split or renamed, `data/aliases.json` maps the old id so
+  saved progress survives.
+- `unit` only groups concepts on screen.
+
+### 3.2 Lexicon entry
+
+```json
+{ "id": "poder:pres.1s", "form": "puedo", "lemma": "poder", "type": "verb",
+  "gloss": "I can", "concepts": ["expr-puedo"] }
+```
+
+- One entry per meaning. `como` has `comer:pres.1s` (I eat) and `como:conj` (like).
+- A form's track is the highest among its concepts.
+- When a form is taught first as an expression and later by a rule, `concepts` may be a list of
+  alternatives, and the earliest one that is fully available applies:
+  `"anyOf": [["expr-quiere"], ["word-querer", "pres-e-en", "stem-e-ie"]]`.
+- A word the course never says is allowed if a taught rule produces it, such as `legalmente`. Each is
+  still an entry approved by a person, because the rules have exceptions and false friends.
+
+### 3.3 Exercise
+
+```json
+{
+  "id": "ex-0413",
+  "size": "sentence",
+  "prompt": "I can't sell it tomorrow.",
+  "cues": ["it = a masculine thing"],
+  "answers": [
+    { "es": "No puedo venderlo mañana.",
+      "words": ["no", "poder:pres.1s", "vender:inf+lo", "mañana:adv"] },
+    { "es": "No lo puedo vender mañana.",
+      "words": ["no", "lo:obj", "poder:pres.1s", "vender:inf", "mañana:adv"] }
+  ],
+  "focus": "expr-puedo",
+  "concepts": ["pron-on-infinitive"],
+  "steps": [
+    { "es": "No puedo", "en": "I can't", "concept": "expr-puedo" },
+    { "es": "venderlo", "en": "sell it", "concept": "pron-on-infinitive" },
+    { "es": "mañana", "en": "tomorrow", "concept": "word-manana" }
+  ],
+  "review": { "status": "approved", "by": "reviewer-1", "date": "2027-01-15" }
+}
+```
+
+- `size` is `word`, `phrase` or `sentence`.
+- The first answer is the main one. `+lo` marks an attached pronoun.
+- `concepts` adds what single words don't show, such as where a pronoun goes.
+- `cues` settle what English leaves open: formal or informal "you", the gender of "it", which past.
+- On the draft map this example is track 13: `mañana` 10, `vender` 12, `puedo` 13.
+
+### 3.4 The checker
+
+`js/core/checker.js` is a pure function. Given an exercise, the lexicon and the concepts, it returns the
+track and a list of problems. It fails an exercise when:
+
+1. an annotated word isn't in the lexicon;
+2. **the sentence rebuilt from `words` doesn't match `es`**, ignoring capitals and punctuation, so a
+   wrong or missing annotation can't slip through;
+3. a concept id is unknown;
+4. a recognized construction is present but its concept isn't listed;
+5. another answer has a later track than the main one;
+6. a step's Spanish isn't in the main answer, or a step's concept isn't used by the exercise;
+7. the focus isn't one of the concepts used.
+
+Constructions recognized for tracks 2–14: an infinitive after another verb, a pronoun before a verb, a
+pronoun attached to an infinitive, and two pronouns together. Each later content block adds its own
+before any sentences are written.
+
+**What it can't do:** recognize every construction, or judge whether the Spanish is natural, the English
+matches, or `ser` or `estar` is right. Those depend on review.
+
+### 3.5 Review
+
+`draft` → `checked` (passed the checker) → `approved` (accepted by a fluent person). Published content
+includes only `approved` exercises. During private use, `checked` exercises may be included, labelled
+"Not reviewed". Editing an approved exercise returns it to `draft`.
+
+**Report this sentence** saves a note in the profile, which can be exported.
+
+## 4. Profiles
+
+- **Fields:** name, finished track, session length (default 15), new concepts per session (default 3),
+  automatic word collection (default on).
+- **Actions:** create, rename, switch, delete, export, import. Deleting offers an export first.
+- **First run** asks for a name and finished track, then offers a session.
+- Raising the finished track unlocks concepts at once. Lowering it hides later ones but keeps their
+  progress.
+- The header always shows the profile name, finished track and reviews due.
+- Theme and text size belong to the device, not the profile.
+
+## 5. Practice
+
+### 5.1 Flow
+
+1. Show the English prompt and its cues.
+2. The learner says the Spanish aloud, then presses **Reveal** (`Space`).
+3. Show the answer, any alternatives, and the build steps.
+4. The learner chooses **Missed** (`1`), **Slow** (`2`) or **Got it** (`3`). Each button shows when the
+   concept would come back, such as "3 days".
+5. After Missed, the build steps become buttons: "Which part went wrong?" The focus is preselected, and
+   `Enter` accepts it.
+6. **Undo** (`U`) reverses the last grade.
+
+### 5.2 Schedule
+
+One record per concept. Steps 1–6 are 1, 3, 7, 14, 30 and 60 days.
+
+| Grade | Step | Next review |
+|---|---|---|
+| Got it, first time | 1 | Tomorrow |
+| Got it | Up one, at most once a day | The new step's interval |
+| Slow | Unchanged, at least 1 | The same interval again |
+| Missed | Down two, at least 1 | Tomorrow |
+| Marked "I know this" | 4 | 14 days |
+
+- Only the focus moves up. After a miss, the part the learner picked moves down instead of the focus.
+  If that part isn't scheduled yet, the miss is logged and nothing else changes.
+- A missed concept returns 3–5 prompts later in the same session, in a different sentence if possible.
+  That retry is logged but doesn't change the schedule.
+- Dates are local calendar dates. "At most once a day" compares with the last date recorded. If the
+  clock moves backwards, that later date still counts, so travelling west can't add a second step.
+- A concept is scheduled only if it has at least four available exercises with it as focus. Others
+  appear in sentences and in Examples.
+
+### 5.3 Building a session
+
+1. Due concepts, most overdue first.
+2. New concepts, earliest track first, up to the profile's limit.
+3. If there is room, extra practice on the weakest recent concepts. These follow the free practice rule
+   below.
+4. For each concept, prefer an exercise never shown, then the one shown longest ago.
+5. Avoid the same focus twice in a row.
+
+Reviews beyond the session length wait, with no penalty. With the small first release, sentences will
+repeat; the app says when a concept has no new sentences left.
+
+**Free practice** covers a chosen concept, unit or track range. Correct answers don't change the
+schedule. A miss makes the concept due tomorrow.
+
+### 5.4 Session summary
+
+Answered, Got it, Slow and Missed counts, the concepts missed with a **Practise these** button, and when
+the next reviews are due. No percentages or streaks.
+
+### 5.5 Typing [Stage 4]
+
+A setting adds a text box, with buttons for `á é í ó ú ü ñ ¿ ¡`.
+
+| Result | Shown | Suggested grade |
+|---|---|---|
+| Matches any answer | "Correct" | Got it |
+| Only accents differ, and what was typed isn't another word | "Check the accents", differences marked | Slow |
+| Only accents differ, but it makes another word (`hablo` / `habló`) | Both meanings | Missed |
+| Anything else | "Doesn't match a listed answer", both shown | None; the learner grades |
+
+- Capitals, spacing and punctuation are ignored. `ñ` and `n` are always different letters.
+- The last row avoids saying "wrong", because the list of answers may be incomplete. **My answer should
+  count** files a report. The learner can override any suggestion.
+
+## 6. Examples
+
+Lists material without a session. Choose a concept or track range, a size (words, phrases, sentences)
+and a number, then **Show examples**. The Spanish starts hidden. The list can be practised or, from
+Stage 4, exported. When fewer exist than requested, it says so.
+
+## 7. Words
+
+One list with two sources:
+
+- **Course words** are collected as they appear in practice, if automatic collection is on. Each shows
+  its meaning, track, times seen, and up to three sentences it appeared in.
+- **Your words** are added by hand: Spanish, English, type, gender for nouns, optional note.
+
+Search ignores accents, so `manana` finds `mañana`. Filters are course, yours, starred and hidden.
+**Practise sentences with this word** appears only when such sentences exist.
+
+Starred words get English-to-Spanish word cards on the same ladder, at most 5 per session. Your own
+words start starred; course words don't. A word that already exists in the course is flagged when added.
+
+Times seen is a count, not a score. Misses are recorded against concepts, not against every word in the
+sentence.
+
+## 8. Import and export
+
+| Format | Direction | Contents | Stage |
+|---|---|---|---|
+| Profile backup (`.json`) | Both | Everything for one profile | First release |
+| Reports (`.json`) | Out | Reported sentences | First release |
+| Word list (`.csv`, `.tsv`) | Both | `spanish, english, type, gender, note` | 4 |
+| Anki (`.txt`, tab-separated) | Out | English, Spanish, build, tags | 4 |
+| Listening (`.txt`) | Out | apg-web's `phrase; seconds` lines | 4 |
+| Drill pack (`.json`) | Both | A set of exercises | 5 |
+
+**Backup**
+
+```json
+{ "schema": "transfer-drills-profile-v1", "exportedAt": "2027-01-15T18:00:00Z",
+  "appVersion": "0.1.0", "contentVersion": 1, "profile": {} }
+```
+
+- The whole file is validated before anything is saved. An unknown schema or newer version is refused
+  with a reason.
+- Import always creates a new profile with a new id, adding a number if the name is taken. Saving is
+  one write, so a failed import leaves nothing behind.
+- After 14 days of use without an export, the home screen shows one dismissible reminder. Clearing site
+  data erases everything, and some browsers clear it after long disuse.
+
+**Listening** writes the English with a pause to answer, then the Spanish:
+
+```text
+I can't sell it tomorrow.; 6
+No puedo venderlo mañana.; 3
+```
+
+The pause grows with sentence length. Semicolons in the text are replaced, because they separate fields.
+apg-web has no per-line voice, so both languages get the same one; a Spanish-only option avoids that.
+
+**Drill packs** can use only words already in the lexicon. Every exercise goes through the checker, and
+the import reports what was rejected and why. Imported exercises are labelled "Not reviewed" whatever
+the file claims.
+
+## 9. Storage
+
+| Key | Contents |
+|---|---|
+| `td_device` | Theme, text size, active profile id |
+| `td_profile_{id}` | Everything for one profile |
+
+```json
+{ "schemaVersion": 1, "id": "…", "name": "…", "createdAt": "…", "lastExportAt": null,
+  "settings": {}, "finishedTrack": 14,
+  "concepts": { "expr-puedo": { "step": 2, "due": "2027-01-18", "lastUp": "2027-01-15" } },
+  "answers": [["2027-01-15", "ex-0413", "expr-puedo", 3, 1]],
+  "words": {}, "reports": [] }
+```
+
+Each `answers` row is date, exercise, concept charged, grade (1–3), and flags. The flags mark a first
+showing, a same-session retry and free practice. "I know this" is logged too, as grade 4 with no
+exercise, so schedules can be rebuilt from the log alone. Condensing old rows keeps the current
+schedules as the new starting point.
+
+- **Size.** A row is about 45 characters, so 20 answers a day is roughly 330,000 characters a year.
+  Browsers usually allow about five million per site, and GitHub Pages projects under one account share
+  it. At 20,000 rows the app suggests an export and offers to condense the oldest rows into totals.
+- **One tab.** The app holds a browser lock (`navigator.locks`) for the open profile. A second tab says
+  the profile is open elsewhere and offers to take over, which makes the first tab read-only.
+- **Unreadable or newer data** is never changed. The app says which, and offers to download it as is or
+  use another profile.
+- **A failed save** shows an error that stays until resolved. The current state stays in memory and can
+  be exported.
+- **Upgrades** are ordered, tested functions that run on a copy. The result is saved only if it passes
+  validation.
+
+## 10. Screens
+
+| Screen | Contents |
+|---|---|
+| **Home** | Reviews due, Start, last 7 days, finished track |
+| **Practice** | One prompt at a time (§5) |
+| **Concepts** | By unit: title, track, next review, recent results, **Practise**, **I know this**. Later ones are listed as locked |
+| **Examples** | §6 |
+| **Words** | §7 |
+| **Settings** | Profile, device, backup and import, about |
+
+- Works from 360 px wide and entirely by keyboard. Results are never shown by color alone.
+- Spanish text is marked `lang="es"`.
+- The header shows the version, read from `package.json`.
+- About says the app is unofficial and links to Language Transfer.
+
+## 11. Structure
+
+```text
+index.html
+css/            pico.min.css (kept in the repo), main.css
+data/           concepts, lexicon, aliases, version, exercises/
+js/core/        curriculum, lexicon, checker, scheduler, session, answer
+js/storage/     store, profiles, words, backup
+js/ui/          one module per screen
+js/app.js       startup and navigation
+scripts/        check-content.js (runs the checker over data/)
+tools/          Python: transcript search, lexicon drafts, coverage report
+tests/          <module>.test.js; tests/python/ for tools
+hooks/          pre-commit
+docs/
+```
+
+- `js/core/` uses no browser features. The date, random numbers and storage are passed in, so tests give
+  the same result every time.
+- `js/ui/` holds no rules about scheduling or tracks.
+- Content and imported text are inserted as text, never as HTML.
+- The app makes no requests to other sites.
+
+## Appendix A: Concept map for the first release, tracks 2–14
+
+From the transcript, not yet confirmed by ear. **Focus** marks the 12 concepts proposed for scheduling
+first; the rest support them.
+
+| Track | Kind | Concept | Focus |
+|---|---|---|---|
+| 2 | rule | `-al` words | yes |
+| 2 | expression | `es`, `no es` | |
+| 3 | rule | `-ant/-ent` → `-ante/-ente`; `-ble` | |
+| 3 | rule | `-ly` → `-mente` | yes |
+| 4 | expression | `quiero`, `no quiero`, `te quiero` | |
+| 4 | rule | `-tion` → `-ción`, and verbs from it (`preparar`) | yes |
+| 5 | rule | A pronoun attached to an infinitive (`lo`) | yes |
+| 5 | rule | `-ence` → `-encia` | |
+| 5 | word | `yo` for emphasis; `pero` | |
+| 6 | rule | `-o` for "I", also meaning "I am …ing" | yes |
+| 6 | word | `ahora` | |
+| 7 | rule | `voy a` + infinitive | yes |
+| 7 | word | `los`, `algo`, `ver` | |
+| 8 | expression | `quiere`, `debo` + infinitive, `por qué` | |
+| 8 | word | `la`, `venir` | |
+| 9 | word | `saber`, `sí` | |
+| 10 | expression | `tengo`, `vengo` | yes |
+| 10 | word | `mañana`, `más tarde` | |
+| 11 | rule | `-ar` verbs: `-a`, `-an`, `-as` | yes |
+| 12 | rule | `-er/-ir` verbs: `-e`, `-en`, `-es` | yes |
+| 12 | rule | A pronoun before the verb; two together (`me lo`) | yes |
+| 12 | rule | `-ity` → `-idad` | |
+| 13 | expression | `puedo`, `puede`, `puedes` + infinitive | yes |
+| 13 | word | `hacer`, `qué` | |
+| 14 | expression | `tengo que` + infinitive | yes |
+| 14 | expression | `tiene`, `tienen`, `tienes`, `viene`, `sé`, `salgo`, `pongo` | |
+| 14 | word | `cuándo`, `él`, `ella` | |
+
+## Appendix B: Draft map for later tracks
+
+For planning only. Kinds and individual words are settled when each block is prepared.
+
+| Track | Concept |
+|---|---|
+| 15, 16 | `e` → `ie`; `o` → `ue` |
+| 17, 18 | "We": `-amos`; `-emos`, `-imos` |
+| 20 | Present tense for the future; `nos vemos` |
+| 21 | `he hablado` |
+| 22 | `nosotros`, `tú`, `usted` |
+| 24 | `doy`; `me/te` as "to me/to you" |
+| 27, 28 | `el/la`, `un/una`, adjectives; plural agreement, `son` |
+| 29, 31, 33 | `estar`; `ser`; adjectives that change meaning |
+| 34 | `estoy hablando` |
+| 36 | Future: `hablaré` |
+| 37, 38 | `le/les`; infinitives with `-se` |
+| 39, 40 | `para`, `para mí`; `conmigo`, `enamorarse de` |
+| 41–42 | Conditional; `me gusta`, `me gustaría` |
+| 43 | `habría hablado`; `debería` |
+| 46, 48, 49 | Imperfect: `-aba`; `-ía`; `era`, `iba` |
+| 50, 52 | `por` and `para`; `para` for "in order to" |
+| 53, 55 | `había hablado`, `buscar`; irregular participles |
+| 56, 57 | `con quien`; `lo interesante`, `lo de` |
+| 58–60, 64 | Preterite "I" and "he/she"; "we"; "you" and "they" |
+| 61 | Imperfect and preterite together |
+| 62 | `di`; `le lo` → `se lo` |
+| 65, 68 | `su`, `nuestro`; `este`, `ese` |
+| 69, 70 | Present subjunctive; `lo que` |
+| 72, 73 | Commands: formal, plural and negative; informal positive |
+| 74–76 | `para que`; `haz`, `sigo`; `hay` |
+| 78–80 | `sigo hablando`; `ojalá`; `se cierra`, `se me cierra` |
+| 81–83 | Past subjunctive; `es relevante que`; `si pudiera…` |
+| 84–86 | `-go` verbs; `-ga` subjunctive, `cuando` + subjunctive; irregular futures |
+| 87, 88 | `tuve`, `estuve`, `dije`; `hice`, `puse`, `fui` |
+| 90 | Regional `vos`, `vosotros` and `le`: information only |
