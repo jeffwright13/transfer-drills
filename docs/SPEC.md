@@ -457,7 +457,7 @@ js/storage/     profile, store, lock, backup
 js/ui/          app.js (navigation and actions), one module per screen, report links, DOM helpers
 js/content.js   loads data/
 js/app.js       startup: connects the browser's features to js/ui/app.js
-scripts/        check-content.js (runs the checker over data/)
+scripts/        check-content.js (runs the checker over data/), build-site.sh (the files to publish)
 tools/          Python: transcript search, lexicon drafts, coverage report
 tests/          <module>.test.js; tests/python/ for tools
 hooks/          pre-commit
