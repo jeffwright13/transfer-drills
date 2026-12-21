@@ -11,6 +11,24 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Learners report mistakes through a Google Form
+**Decision:** Each answer links to a prefilled form that needs no account. Email is optional, for people
+who want a reply. A GitHub issue form is offered as well. Reports are no longer saved in the profile.
+**Rationale:** Most learners don't use GitHub, and reports kept in a browser would rarely reach us. An
+email link would publish an address, and our own form would need a server. The cost is relying on Google
+and holding some email addresses, so the form states what they're used for, and each response is deleted
+once its report is closed.
+
+---
+
+## 2026-12-21 — Publish on GitHub Pages with the first release
+**Decision:** The first release is hosted on GitHub Pages, with its sentences included and no API key
+needed. Only approved sentences are published.
+**Rationale:** It is free, and a link is the easiest way for learners to try it. Learners often can't tell
+when a sentence is wrong, so reports from them don't replace review by a fluent speaker before launch.
+
+---
+
 ## 2026-12-21 — Accept the transcript without checking it against the audio
 **Decision:** Listening to tracks 2–14 is no longer required to finish Stage 1. `confirmedByEar` stays
 `false` on every concept, and is set only if a person does check one.
@@ -69,6 +87,7 @@ is accepted because it needs one person to grade in two tabs at the same moment.
 ---
 
 ## 2026-12-21 — Public repo from the start, under the MIT license
+**Superseded in part by:** 2026-12-21 — Publish on GitHub Pages with the first release
 **Decision:** The source is public before the app works, with the MIT license the maintainer's other
 projects use. Hosting the app is a separate, later decision.
 **Rationale:** The maintainer plans to share it with the Spanish-learning community, which may also
