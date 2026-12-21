@@ -161,7 +161,7 @@
     "prompt": "Why don't you visit us?",
     "right": {"es": "¿Por qué no nos visitas?", "words": ["por-qué:question", "no:adv", "nos:obj", "visitar:pres.2s"], "concepts": ["pron-before-verb", "question"]},
     "wrong": "¿Por qué no visitarnos?",
-    "why": "This is correct Spanish, but it means \"Why not visit us?\" and doesn't say who. For \"you\", use visitas.",
+    "why": "The first is also correct Spanish, but it means \"Why not visit us?\" and doesn't say who. For \"you\", use visitas.",
     "review": {"status": "checked"}
   },
   {
@@ -206,7 +206,7 @@
     "prompt": "Why are they selling the house?",
     "right": {"es": "¿Por qué venden la casa?", "words": ["por-qué:question", "vender:pres.3p", "la:art", "casa:noun.s"], "concepts": ["question"]},
     "wrong": "¿Por qué vender la casa?",
-    "why": "This is correct Spanish, but it means \"Why sell the house?\" and doesn't say who. For \"they\", use venden.",
+    "why": "The first is also correct Spanish, but it means \"Why sell the house?\" and doesn't say who. For \"they\", use venden.",
     "review": {"status": "checked"}
   },
   {
