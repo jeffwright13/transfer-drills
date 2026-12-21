@@ -1,0 +1,425 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexById } from '../js/core/curriculum.js';
+import { createProfile } from '../js/storage/profile.js';
+import { createStore } from '../js/storage/store.js';
+import { createApp } from '../js/ui/app.js';
+import { CONCEPTS, LEXICON } from './fixtures/content.js';
+import { fakeStorage } from './fixtures/storage.js';
+
+const TODAY = '2027-01-10';
+
+/** Four exercises for "voy a", each with two parts to blame, and four for "-al". */
+const exercises = [1, 2, 3, 4].flatMap((number) => [
+  { id: `go${number}`, size: 'sentence', prompt: `I'm going to sell it (${number}).`, cues: ['it = a masculine thing'],
+    answers: [
+      { es: 'Voy a venderlo.', words: ['ir-a:pres.1s', 'vender:inf+lo:obj'], concepts: ['inf-after-verb', 'pron-on-infinitive'] },
+      { es: 'Lo voy a vender.', words: ['lo:obj', 'ir-a:pres.1s', 'vender:inf'], concepts: ['inf-after-verb', 'pron-before-verb'] },
+    ],
+    focus: 'voy-a',
+    steps: [{ es: 'Voy a', en: "I'm going to", concept: 'voy-a' }, { es: 'venderlo', en: 'sell it', concept: 'pron-on-infinitive' }],
+    review: { status: 'checked' } },
+  { id: `legal${number}`, size: 'word', prompt: `legal (${number})`,
+    answers: [{ es: 'legal', words: ['legal:adj'], concepts: [] }], focus: 'al-words',
+    steps: [{ es: 'legal', en: 'legal', concept: 'al-words' }], review: { status: 'checked' } },
+]);
+
+let env;
+let app;
+const text = () => document.body.textContent;
+const buttons = () => [...document.querySelectorAll('button')];
+const button = (label) => {
+  const found = buttons().find((each) => each.textContent.includes(label));
+  if (!found) throw new Error(`No button "${label}" among: ${buttons().map((each) => each.textContent).join(' | ')}`);
+  return found;
+};
+const click = (label) => button(label).click();
+const press = (key, options = {}) => (document.activeElement ?? document.body)
+  .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options }));
+const field = (label) => {
+  const found = [...document.querySelectorAll('label')].find((each) => each.textContent.includes(label));
+  return found.querySelector('input, select');
+};
+const fill = (label, value) => {
+  field(label).value = value;
+  field(label).dispatchEvent(new Event('change', { bubbles: true }));
+};
+const submit = (label) => button(label).closest('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+const saved = (id = 'p1') => env.store.load(id).profile;
+const profile = (changes = {}) => ({ ...createProfile({ id: 'p1', name: 'Ana', finishedTrack: 14, today: '2027-01-01' }), ...changes });
+
+/** Start the app with these profiles saved, the first one active. */
+async function start({ profiles = [], raw = {}, changes = {} } = {}) {
+  let next = 0;
+  const storage = fakeStorage(raw);
+  const makeId = () => `id-${next += 1}`;
+  const store = createStore({ storage, makeId });
+  profiles.forEach((each) => store.add(each));
+  if (profiles.length > 0) store.saveDevice({ activeProfile: profiles[0].id });
+  document.body.innerHTML = '<div id="status"></div><main></main>';
+  env = {
+    root: document.querySelector('main'), header: document.querySelector('#status'), page: window,
+    storage, store, makeId, locks: undefined, random: () => 0, now: () => new Date(2027, 0, 10, 12),
+    content: { contentVersion: 2, concepts: indexById(CONCEPTS), lexicon: indexById(LEXICON), exercises },
+    appVersion: '0.1.0', saveFile: vi.fn(), ...changes,
+  };
+  app = createApp(env);
+  await app.start();
+}
+const startPractising = async (changes) => {
+  await start({ profiles: [profile(changes)] });
+  click('Start');
+};
+afterEach(() => app?.stop());
+
+describe('first run', () => {
+  beforeEach(() => start());
+
+  it('asks for a name and finished track, then offers a session', async () => {
+    fill('Your name', 'Ana');
+    fill('last track', '14');
+    submit('Create');
+    await vi.waitFor(() => expect(text()).toContain('Start'));
+    expect(env.header.textContent).toMatch(/Ana.*track 14/i);
+    expect(saved('id-1')).toMatchObject({ name: 'Ana', finishedTrack: 14, createdAt: TODAY });
+  });
+
+  it('explains a missing name and saves nothing', () => {
+    fill('Your name', '   ');
+    submit('Create');
+    expect(document.querySelector('[role=alert]').textContent).toContain('name');
+    expect(env.store.list()).toEqual([]);
+  });
+});
+
+describe('home', () => {
+  it('says when there are no sentences yet for this track', async () => {
+    await start({ profiles: [profile({ finishedTrack: 1 })] });
+    expect(text()).toContain('no sentences for track 1');
+    expect(text()).toContain('track 2');
+    expect(buttons().some((each) => each.textContent.includes('Start'))).toBe(false);
+  });
+
+  it('unlocks sentences as soon as the finished track changes, and saves it', async () => {
+    await start({ profiles: [profile({ finishedTrack: 1 })] });
+    fill('last track', '14');
+    expect(button('Start')).toBeTruthy();
+    expect(saved().finishedTrack).toBe(14);
+  });
+
+  it('shows how many reviews are due', async () => {
+    await start({ profiles: [profile({ concepts: { 'voy-a': { step: 1, due: TODAY, lastUp: null } } })] });
+    expect(text()).toContain('1 review due');
+    expect(env.header.textContent).toContain('1 due');
+  });
+
+  it('shows names as text, never as HTML', async () => {
+    await start({ profiles: [profile({ name: '<img src=x onerror=alert(1)>' })] });
+    expect(document.querySelector('img')).toBeNull();
+    expect(env.header.textContent).toContain('<img');
+  });
+
+  it('warns while sentences are unreviewed, and stops once all are approved', async () => {
+    await start({ profiles: [profile()] });
+    expect(text()).toContain('not yet reviewed');
+    app.stop();
+    const approved = exercises.map((each) => ({ ...each, review: { status: 'approved', by: 'r', date: TODAY } }));
+    await start({ profiles: [profile()], changes: { content: { ...env.content, exercises: approved } } });
+    expect(text()).not.toContain('not yet reviewed');
+  });
+});
+
+describe('practice', () => {
+  // The first exercise is "-al", taught before "voy a".
+  it('hides the Spanish until it is revealed', async () => {
+    await startPractising();
+    expect(text()).toContain('legal (1)');
+    expect(document.querySelector('[lang=es]')).toBeNull();
+    press(' ');
+    expect(document.querySelector('[lang=es]').textContent).toBe('legal');
+  });
+
+  it('works with only the keyboard, saving each answer', async () => {
+    await startPractising();
+    press('3');
+    expect(saved().answers).toEqual([]);
+    press(' ');
+    press('3');
+    expect(saved().answers).toEqual([[TODAY, 'legal1', 'al-words', 3, 1]]);
+    expect(text()).toContain("I'm going to sell it (1).");
+    expect(text()).toContain('it = a masculine thing');
+    press(' ');
+    press('2');
+    expect(saved().concepts['voy-a'].step).toBe(1);
+  });
+
+  it('ignores a held-down key and browser shortcuts', async () => {
+    await startPractising();
+    press(' ', { repeat: true });
+    press(' ', { ctrlKey: true });
+    expect(document.querySelector('[lang=es]')).toBeNull();
+  });
+
+  it('shows alternatives, build steps, and when each grade would come back', async () => {
+    await startPractising({ concepts: { 'voy-a': { step: 2, due: TODAY, lastUp: '2027-01-07' } }, settings: { sessionLength: 5, newPerSession: 0, collectWords: true } });
+    click('Reveal');
+    expect(text()).toContain('Lo voy a vender.');
+    expect(text()).toContain("I'm going to");
+    expect(button('Missed').textContent).toContain('tomorrow');
+    expect(button('Slow').textContent).toContain('3 days');
+    expect(button('Got it').textContent).toContain('7 days');
+  });
+
+  it('asks which part went wrong, with the focus already chosen', async () => {
+    await startPractising();
+    press(' ');
+    press('3');
+    press(' ');
+    press('1');
+    expect(text()).toContain('Which part went wrong?');
+    expect(document.activeElement.textContent).toContain('Voy a');
+    expect(document.querySelectorAll('li')).toHaveLength(0); // the parts are the buttons now, not listed twice
+    expect(saved().answers).toHaveLength(1);
+    click('venderlo');
+    expect(saved().answers[1]).toEqual([TODAY, 'go1', 'pron-on-infinitive', 1, 1 + 8]);
+  });
+
+  it('can go back from choosing a part', async () => {
+    await startPractising();
+    press(' ');
+    press('3');
+    press(' ');
+    press('1');
+    click('Back');
+    expect(button('Got it')).toBeTruthy();
+    expect(saved().answers).toHaveLength(1);
+  });
+
+  it('does not ask which part when there is only one', async () => {
+    await startPractising();
+    press(' ');
+    press('1');
+    expect(saved().answers).toEqual([[TODAY, 'legal1', 'al-words', 1, 1]]);
+  });
+
+  it('undoes the last grade', async () => {
+    await startPractising();
+    press(' ');
+    press('3');
+    press('u');
+    expect(saved()).toMatchObject({ answers: [], concepts: {} });
+    expect(text()).toContain('legal (1)');
+  });
+
+  it('links to a filled-in report', async () => {
+    await startPractising();
+    click('Reveal');
+    const link = [...document.querySelectorAll('a')].find((each) => each.textContent.includes('Report'));
+    expect(link.href).toContain('exercise=legal1');
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+  });
+
+  it('can be left at any time, keeping what was answered', async () => {
+    await startPractising();
+    press(' ');
+    press('3');
+    click('Finish now');
+    expect(text()).toContain('1 answered');
+    expect(saved().answers).toHaveLength(1);
+  });
+});
+
+describe('summary', () => {
+  it('counts answers without retries, and offers to practice what was missed', async () => {
+    await startPractising({ settings: { sessionLength: 2, newPerSession: 3, collectWords: true } });
+    press(' ');
+    press('1'); // legal1 missed, so another "-al" exercise comes back at the end
+    press(' ');
+    press('3');
+    press(' ');
+    press('3');
+    expect(text()).toContain('2 answered');
+    expect(text()).toContain('1 missed');
+    expect(text()).toContain('al-words');
+    expect(text()).toContain('tomorrow');
+    click('Practice these');
+    expect(text()).toContain('legal (');
+    press(' ');
+    press('3');
+    expect(saved().answers.at(-1)[4] & 4).toBe(4);
+    expect(saved().concepts['al-words'].step).toBe(1);
+  });
+
+  it('still allows undo', async () => {
+    await startPractising({ settings: { sessionLength: 1, newPerSession: 1, collectWords: true } });
+    press(' ');
+    press('3');
+    expect(text()).toContain('1 answered');
+    press('u');
+    expect(text()).toContain('legal (1)');
+    expect(saved().answers).toEqual([]);
+  });
+});
+
+describe('when saving fails', () => {
+  it('says so until a save works, and keeps the answers', async () => {
+    await startPractising();
+    env.storage.failWith = 'QuotaExceededError';
+    press(' ');
+    press('3');
+    expect(document.querySelector('[role=alert]').textContent).toContain('full');
+    press(' ');
+    expect(document.querySelector('[role=alert]')).toBeTruthy();
+    click('Download a backup');
+    expect(JSON.parse(env.saveFile.mock.calls[0][1]).profile.answers).toHaveLength(1);
+    env.storage.failWith = null;
+    press('3');
+    expect(document.querySelector('[role=alert]')).toBeNull();
+    expect(saved().answers).toHaveLength(2);
+  });
+});
+
+describe('two tabs', () => {
+  const otherTabTakesOver = () => {
+    env.store.open('p1');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'td_owner_p1' }));
+  };
+
+  it('stops when another tab takes over, and can take the profile back', async () => {
+    await startPractising();
+    otherTabTakesOver();
+    expect(text()).toContain('open in another tab');
+    click('Use it here');
+    await vi.waitFor(() => expect(button('Start')).toBeTruthy());
+  });
+
+  it('notices at the next save even without being told', async () => {
+    await startPractising();
+    press(' ');
+    env.store.open('p1');
+    press('3');
+    expect(text()).toContain('open in another tab');
+    expect(saved().answers).toEqual([]);
+  });
+
+  it('asks before taking a profile that is open elsewhere', async () => {
+    const request = vi.fn(async (_name, options, callback) => callback(options.steal ? {} : null));
+    await start({ profiles: [profile()], changes: { locks: { request } } });
+    expect(text()).toContain('open in another tab');
+    click('Use it here');
+    await vi.waitFor(() => expect(button('Start')).toBeTruthy());
+  });
+});
+
+describe('profiles', () => {
+  const eva = () => profile({ id: 'p2', name: 'Eva', finishedTrack: 2 });
+  const chooseFile = (contents) => {
+    const input = document.querySelector('input[type=file]');
+    Object.defineProperty(input, 'files', { value: [{ text: async () => contents }], configurable: true });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  it('switches between profiles and remembers the choice', async () => {
+    await start({ profiles: [profile(), eva()] });
+    click('Profiles');
+    click('Switch to Eva');
+    await vi.waitFor(() => expect(env.header.textContent).toContain('Eva'));
+    expect(env.store.device().activeProfile).toBe('p2');
+  });
+
+  it('ends up with only the last profile open when two are chosen quickly', async () => {
+    const waiting = [];
+    const released = [];
+    const request = (name, _options, callback) => new Promise((resolve) => {
+      waiting.push(() => Promise.resolve(callback({})).then(() => { released.push(name); resolve(); }));
+    });
+    await start();
+    env.store.add(profile());
+    env.store.add(eva());
+    app.stop();
+    env.locks = { request };
+    env.store.saveDevice({ activeProfile: 'p1' });
+    app = createApp(env);
+    const first = app.start();
+    await vi.waitFor(() => expect(waiting).toHaveLength(1));
+    env.store.saveDevice({ activeProfile: 'p2' });
+    const second = app.start();
+    await vi.waitFor(() => expect(waiting).toHaveLength(2));
+    waiting.reverse().forEach((grant) => grant());
+    await Promise.all([first, second]);
+    expect(env.header.textContent).toContain('Eva');
+    await vi.waitFor(() => expect(released).toEqual(['td_profile_p1']));
+  });
+
+  it('renames and changes settings', async () => {
+    await start({ profiles: [profile()] });
+    click('Profiles');
+    fill('Name', 'Ana María');
+    fill('Prompts per session', '5');
+    fill('New concepts per session', '1');
+    submit('Save');
+    expect(saved()).toMatchObject({ name: 'Ana María', settings: { sessionLength: 5, newPerSession: 1 } });
+  });
+
+  it('refuses settings that make no sense', async () => {
+    await start({ profiles: [profile()] });
+    click('Profiles');
+    fill('Prompts per session', '0');
+    submit('Save');
+    expect(document.querySelector('[role=alert]')).toBeTruthy();
+    expect(saved().settings.sessionLength).toBe(15);
+  });
+
+  it('exports, deletes after asking, and restores', async () => {
+    await start({ profiles: [profile({ answers: [[TODAY, 'go1', 'voy-a', 3, 1]] })] });
+    click('Profiles');
+    click('Download a backup');
+    const [name, contents] = env.saveFile.mock.calls[0];
+    expect(name).toBe('transfer-drills-ana-2027-01-10.json');
+    expect(saved().lastExportAt).toBe(TODAY);
+    click('Delete Ana');
+    expect(env.store.list()).toHaveLength(1);
+    click('Yes, delete');
+    expect(env.store.list()).toEqual([]);
+    chooseFile(contents);
+    await vi.waitFor(() => expect(env.header.textContent).toContain('Ana'));
+    expect(env.store.list()).toHaveLength(1);
+    expect(env.store.load(env.store.list()[0].id).profile.answers).toHaveLength(1);
+  });
+
+  it('can keep a profile after all', async () => {
+    await start({ profiles: [profile()] });
+    click('Profiles');
+    click('Delete Ana');
+    click('Keep it');
+    expect(env.store.list()).toHaveLength(1);
+    expect(button('Delete Ana')).toBeTruthy();
+  });
+
+  it('explains a refused import and changes nothing', async () => {
+    await start({ profiles: [profile()] });
+    click('Profiles');
+    chooseFile('hello');
+    await vi.waitFor(() => expect(document.querySelector('[role=alert]').textContent).toContain("isn't a transfer-drills backup"));
+    expect(env.store.list()).toHaveLength(1);
+  });
+
+  it('adds another profile', async () => {
+    await start({ profiles: [profile()] });
+    click('Profiles');
+    click('New profile');
+    fill('Your name', 'Ana');
+    fill('last track', '5');
+    submit('Create');
+    await vi.waitFor(() => expect(env.header.textContent).toContain('Ana (2)'));
+  });
+
+  it('offers unreadable data as a download, and leaves it alone', async () => {
+    await start({ raw: { td_profile_x: '{broken' } });
+    expect(text()).toContain("can't be read");
+    click('Download it as it is');
+    expect(env.saveFile).toHaveBeenCalledWith('transfer-drills-unreadable-x.json', '{broken');
+    expect(env.storage.getItem('td_profile_x')).toBe('{broken');
+  });
+});

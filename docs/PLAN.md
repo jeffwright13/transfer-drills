@@ -2,8 +2,8 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stages 0 to 2 done. Stage 3 is under way. **Next:** its steps below, in
-> order.
+> **Status, 2026-12-21:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 3 are done.
+> **Next:** the preview, step 4.
 
 ## Needed from the developer
 
@@ -35,9 +35,9 @@ Each stage is one or more pull requests.
 ### Stage 3: First release
 One pull request or more per step:
 
-1. Profiles, saving, backup and import, in that order, so nothing is saved that can't be backed up.
-2. The scheduler and session builder.
-3. The Practice screen, with profile setup and the GitHub report link.
+1. ~~Profiles, saving, backup and import, in that order, so nothing is saved that can't be backed up.~~ Done.
+2. ~~The scheduler and session builder.~~ Done.
+3. ~~The Practice screen, with profile setup and the GitHub report link.~~ Done.
 4. **Preview, `v0.2.0`:** publish to GitHub Pages from a workflow that runs after the tests pass on `main`,
    and copies only the files the app needs. It shows a "sentences not yet reviewed" banner, asks search
    engines not to list it, and isn't announced.

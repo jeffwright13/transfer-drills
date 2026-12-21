@@ -56,7 +56,7 @@ export function countDue(profile, catalog, today) {
  * @returns {QueueItem[]}
  */
 export function buildSession({ profile, catalog, today, random }) {
-  const { sessionLength, newPerSession } = profile.settings;
+  const { newPerSession } = profile.settings;
   const byTrack = (a, b) => catalog.trackOf(a) - catalog.trackOf(b);
   const due = findDue(profile, catalog, today);
   const fresh = [...catalog.byFocus.keys()]
@@ -64,27 +64,39 @@ export function buildSession({ profile, catalog, today, random }) {
     .sort(byTrack)
     .slice(0, newPerSession);
 
+  const picker = createPicker(profile, catalog, random);
+  due.forEach((id) => picker.add(id, 'due', 0));
+  fresh.forEach((id) => picker.add(id, 'new', 0));
+
+  const stepOf = (id) => profile.concepts[id]?.step ?? 0;
+  const weakestFirst = [...Object.keys(profile.concepts).filter((id) => catalog.byFocus.has(id)), ...fresh]
+    .sort((a, b) => stepOf(a) - stepOf(b) || byTrack(a, b));
+  picker.takeTurns(weakestFirst);
+  return separateRepeats(picker.queue);
+}
+
+/** Fills a queue up to the session length, using each exercise once. */
+function createPicker(profile, catalog, random) {
   const used = new Set();
   const lastShown = findLastShown(profile.answers);
   const queue = [];
-  const addExercise = (focus, kind, flags) => {
+
+  /** @returns {boolean} false if the queue is full or the concept has nothing left */
+  function add(focus, kind, flags) {
     const choices = catalog.byFocus.get(focus).filter((id) => !used.has(id));
-    if (choices.length === 0 || queue.length >= sessionLength) return false;
+    if (choices.length === 0 || queue.length >= profile.settings.sessionLength) return false;
     const exerciseId = leastRecent(choices, lastShown, random);
     used.add(exerciseId);
     queue.push({ exerciseId, focus, kind, flags });
     return true;
-  };
-  due.forEach((id) => addExercise(id, 'due', 0));
-  fresh.forEach((id) => addExercise(id, 'new', 0));
+  }
 
-  // Take turns among the concepts, weakest first, until the session is full or nothing is left.
-  const stepOf = (id) => profile.concepts[id]?.step ?? 0;
-  let practising = [...Object.keys(profile.concepts).filter((id) => catalog.byFocus.has(id)), ...fresh]
-    .sort((a, b) => stepOf(a) - stepOf(b) || byTrack(a, b));
-  while (practising.length > 0) practising = practising.filter((id) => addExercise(id, 'extra', FLAGS.FREE));
+  function takeTurns(conceptIds) {
+    let remaining = conceptIds;
+    while (remaining.length > 0) remaining = remaining.filter((id) => add(id, 'extra', FLAGS.FREE));
+  }
 
-  return separateRepeats(queue);
+  return { queue, add, takeTurns };
 }
 
 /** Keep the order, but where two neighbours share a focus, bring the next different one forward. */
@@ -115,9 +127,25 @@ function leastRecent(exerciseIds, lastShown, random) {
   return tied[Math.floor(random() * tied.length)];
 }
 
-/** Start practising. Practice states are never changed; each grade makes a new one. */
-export function startPractice(options) {
-  return practiceState(options.profile, buildSession(options), 0, null);
+/**
+ * Practice of chosen concepts, outside the schedule.
+ *
+ * @param {{ profile: object, catalog: ReturnType<typeof createCatalog>, conceptIds: string[], random: () => number }} options
+ * @returns {QueueItem[]}
+ */
+export function buildFreePractice({ profile, catalog, conceptIds, random }) {
+  const picker = createPicker(profile, catalog, random);
+  picker.takeTurns(conceptIds.filter((id) => catalog.byFocus.has(id)));
+  return separateRepeats(picker.queue);
+}
+
+/**
+ * Start practising a queue. Practice states are never changed; each grade makes a new one.
+ *
+ * @param {{ profile: object, queue: QueueItem[] }} options
+ */
+export function startPractice({ profile, queue }) {
+  return practiceState(profile, queue, 0, null);
 }
 
 function practiceState(profile, queue, position, previous) {

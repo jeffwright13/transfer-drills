@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FLAGS, GRADES } from '../js/core/scheduler.js';
-import { buildSession, countDue, createCatalog, gradeCurrent, startPractice, undo } from '../js/core/session.js';
+import { buildFreePractice, buildSession, countDue, createCatalog, gradeCurrent, startPractice, undo } from '../js/core/session.js';
 import { createProfile } from '../js/storage/profile.js';
 import { indexById } from '../js/core/curriculum.js';
 import { CONCEPTS, LEXICON } from './fixtures/content.js';
@@ -122,11 +122,35 @@ describe('buildSession', () => {
   it('is empty when nothing is available', () => expect(build(profileWith(), catalogAt(1))).toEqual([]));
 });
 
+describe('buildFreePractice', () => {
+  const free = (conceptIds, profile = profileWith()) => buildFreePractice({ profile, catalog: catalogAt(14), conceptIds, random });
+
+  it('takes turns among the chosen concepts, and changes no schedules', () => {
+    const queue = free(['al-words', 'voy-a']);
+    expect(queue.slice(0, 4).map(({ focus }) => focus)).toEqual(['al-words', 'voy-a', 'al-words', 'voy-a']);
+    expect(queue).toHaveLength(9);
+    expect(queue.every(({ kind, flags }) => kind === 'extra' && flags === FLAGS.FREE)).toBe(true);
+  });
+
+  it('stops at the session length, and skips concepts with no exercises of their own', () => {
+    const profile = profileWith();
+    profile.settings.sessionLength = 3;
+    expect(free(['inf-after-verb', 'al-words'], profile)).toHaveLength(3);
+    expect(free(['inf-after-verb'])).toEqual([]);
+  });
+
+  it('can be practised', () => {
+    const queue = free(['al-words']);
+    expect(startPractice({ profile: profileWith(), queue })).toMatchObject({ queue, position: 0, isDone: false });
+  });
+});
+
 describe('practice', () => {
   const start = (concepts = { 'al-words': due(3), 'voy-a': due(3) }, settings = { newPerSession: 0 }) => {
     const profile = profileWith({ concepts });
     profile.settings = { ...profile.settings, ...settings };
-    return startPractice({ profile, catalog: catalogAt(14), today: TODAY, random });
+    const queue = buildSession({ profile, catalog: catalogAt(14), today: TODAY, random });
+    return startPractice({ profile, queue });
   };
   const tools = { catalog: catalogAt(14), today: TODAY, random };
   const grade = (state, value, charged) => gradeCurrent(state, { grade: value, charged }, tools);
