@@ -1,0 +1,7 @@
+#!/bin/sh
+# Block the commit if the tests fail. Installed by the "prepare" script in package.json.
+echo "pre-commit: running npm test..."
+if ! npm test --silent; then
+  echo "pre-commit: tests failed; commit blocked." >&2
+  exit 1
+fi
