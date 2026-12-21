@@ -5,10 +5,12 @@ import {
   buildFreePractice, buildSession, countDue, createCatalog, gradeCurrent, startPractice, undo,
 } from '../core/session.js';
 import { backupFileName, exportProfile, importProfile } from '../storage/backup.js';
+import { describeWord, examplesOfConcept, examplesOfWord, splitAnswer } from '../core/drilldown.js';
 import { holdLock } from '../storage/lock.js';
 import { createProfile, uniqueName, validateProfile } from '../storage/profile.js';
 import { watchOwner } from '../storage/store.js';
 import { el } from './dom.js';
+import { openPart, openWord } from './drilldown.js';
 import { homeScreen } from './home.js';
 import { blameableParts, practiceScreen } from './practice.js';
 import { profilesScreen, switchButtons } from './profiles.js';
@@ -321,6 +323,9 @@ export function createApp(env) {
       total: state.queue.length,
       intervals: Object.fromEntries(Object.values(GRADES).map((grade) => [grade, interval(grade)])),
       reportUrl: gitHubReportUrl(exercise, content.contentVersion),
+      splitWords: (answer) => splitAnswer(answer, content.lexicon),
+      onWord: showWord,
+      onPart: showPart,
       onReveal: () => setPhase('answer'),
       onGrade: chooseGrade,
       ruleName,
@@ -329,6 +334,20 @@ export function createApp(env) {
       onUndo: state.previous && undoLast,
       onFinish: finish,
     });
+  }
+
+  /** Where examples come from. This sentence and those still to come are left out, so no answer is given away. */
+  function exampleSource() {
+    const { queue, position } = practice.state;
+    return { catalog, lexicon: content.lexicon, hidden: queue.slice(position).map(({ exerciseId }) => exerciseId) };
+  }
+
+  function showWord(text, word) {
+    openWord(root, text, describeWord(word, content, profile.finishedTrack), examplesOfWord(word, exampleSource()));
+  }
+
+  function showPart(text, conceptId) {
+    openPart(root, text, content.concepts.get(conceptId), examplesOfConcept(conceptId, exampleSource()));
   }
 
   /** The title of a rule. For a word or expression it would only repeat the Spanish. */
@@ -383,6 +402,7 @@ export function createApp(env) {
 
   function onKey(event) {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || !practice) return;
+    if (root.querySelector('dialog')) return; // an open panel has the keyboard
     const isPrompt = screen.name === 'practice' && practice.phase === 'prompt';
     const isAnswer = screen.name === 'practice' && practice.phase === 'answer';
     const control = event.target.closest?.('button, a');

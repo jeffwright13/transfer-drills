@@ -6,7 +6,7 @@ const SIZES = ['word', 'phrase', 'sentence'];
 const MAX_PRONOUNS = 2;
 
 /** Constructions the checker can recognize, by concept id. Each content block adds its own. */
-const CONSTRUCTIONS = {
+export const CONSTRUCTIONS = {
   infinitiveAfterVerb: 'inf-after-verb',
   pronounOnInfinitive: 'pron-on-infinitive',
   twoPronounsOnInfinitive: 'two-prons-on-infinitive',

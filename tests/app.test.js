@@ -24,6 +24,13 @@ const exercises = [1, 2, 3, 4].flatMap((number) => [
     steps: [{ es: 'legal', en: 'legal', concept: 'al-words' }], review: { status: 'checked' } },
 ]);
 
+// jsdom has no showModal or close. The real ones are used in the browser check.
+HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+HTMLDialogElement.prototype.close = function close() {
+  this.open = false;
+  this.dispatchEvent(new Event('close'));
+};
+
 let env;
 let app;
 const text = () => document.body.textContent;
@@ -34,6 +41,8 @@ const button = (label) => {
   return found;
 };
 const click = (label) => button(label).click();
+/** One of the choices for what went wrong. */
+const part = (label) => [...document.querySelectorAll('.parts button')].find((each) => each.textContent.startsWith(label));
 const press = (key, options = {}) => (document.activeElement ?? document.body)
   .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options }));
 const field = (label) => {
@@ -178,9 +187,10 @@ describe('practice', () => {
     press('1');
     expect(text()).toContain('Which part went wrong?');
     expect(document.activeElement.textContent).toContain('Voy a');
+    expect(text()).not.toContain('Select a word'); // selecting a part grades it here
     expect(document.querySelectorAll('li')).toHaveLength(0); // the parts are the buttons now, not listed twice
     expect(saved().answers).toHaveLength(1);
-    click('venderlo');
+    part('venderlo').click();
     expect(saved().answers[1]).toEqual([TODAY, 'go1', 'pron-on-infinitive', 1, 1 + 8]);
   });
 
@@ -191,8 +201,8 @@ describe('practice', () => {
     press(' ');
     press('1');
     const titleOf = (id) => env.content.concepts.get(id).title;
-    expect(button('Voy a').textContent).toContain(titleOf('voy-a'));
-    expect(button('venderlo').textContent).toContain(titleOf('pron-on-infinitive'));
+    expect(part('Voy a').textContent).toContain(titleOf('voy-a'));
+    expect(part('venderlo').textContent).toContain(titleOf('pron-on-infinitive'));
   });
 
   it('does not name a part that is only a word, which would repeat it', async () => {
@@ -205,7 +215,7 @@ describe('practice', () => {
     click('Start');
     press(' ');
     press('1');
-    expect(button('no: no').textContent).toBe('no: no');
+    expect(part('no').textContent).toBe('no: no');
   });
 
   it('counts "Something else" as missing the main concept', async () => {
@@ -275,6 +285,75 @@ describe('practice', () => {
     click('Finish now');
     expect(text()).toContain('1 answered');
     expect(saved().answers).toHaveLength(1);
+  });
+});
+
+describe('drill-downs', () => {
+  const dialog = () => document.querySelector('dialog');
+  const inDialog = (label) => [...dialog().querySelectorAll('button')].find((each) => each.textContent.includes(label));
+  const openGo = async () => {
+    await startPractising();
+    press(' ');
+    press('3');
+    press(' ');
+  };
+  const wordButton = (label) => [...document.querySelectorAll('.answer button')].find((each) => each.textContent === label);
+
+  it('opens a short card for a word, then more when asked', async () => {
+    await openGo();
+    wordButton('venderlo').click();
+    expect(dialog().textContent).toContain('vender:inf'); // the invented gloss
+    expect(dialog().textContent).toContain('lo:obj');
+    expect(dialog().textContent).not.toContain('How it is built.');
+    inDialog('More').click();
+    expect(dialog().textContent).toContain('How it is built.');
+    expect(dialog().textContent).toContain('Track 12');
+    expect(inDialog('More')).toBeUndefined();
+    inDialog('Close').click();
+    expect(dialog()).toBeNull();
+    expect(button('Got it')).toBeTruthy();
+  });
+
+  it('explains a part of the sentence', async () => {
+    await openGo();
+    [...document.querySelectorAll('.answer li button')].find((each) => each.textContent === 'venderlo').click();
+    expect(dialog().textContent).toContain('pron-on-infinitive');
+    expect(dialog().textContent).toContain('How it is built.');
+  });
+
+  it('does not give away a sentence that is still to come', async () => {
+    await openGo();
+    const upcoming = [2, 3, 4].map((number) => `(${number})`);
+    wordButton('Voy a').click();
+    inDialog('More').click();
+    upcoming.forEach((number) => expect(dialog().textContent).not.toContain(number));
+  });
+
+  it('shows other sentences once they are no longer to come', async () => {
+    await startPractising({ settings: { sessionLength: 2, newPerSession: 2, collectWords: true } });
+    press(' ');
+    press('3');
+    press(' ');
+    wordButton('Voy a').click();
+    inDialog('More').click();
+    expect(dialog().textContent).toContain('(2)');
+  });
+
+  it('ignores grading keys while open, and changes nothing saved', async () => {
+    await openGo();
+    const before = saved();
+    wordButton('Voy a').click();
+    ['1', '2', '3', 'u', ' '].forEach((key) => press(key));
+    expect(saved()).toEqual(before);
+    expect(dialog()).toBeTruthy();
+  });
+
+  it('disappears if another tab takes over', async () => {
+    await openGo();
+    wordButton('Voy a').click();
+    env.store.open('p1');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'td_owner_p1' }));
+    expect(dialog()).toBeNull();
   });
 });
 
