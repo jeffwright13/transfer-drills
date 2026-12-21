@@ -6,8 +6,8 @@ You say which track you've finished. The app gives you English sentences to buil
 what the course has taught up to that point, and shows how each one is put together. Practice is
 spaced out over days, and a concept comes back in different sentences where possible.
 
-> **Status: early development.** There is nothing to practise with yet. The design is in
-> [`docs/`](docs/), and [`docs/PLAN.md`](docs/PLAN.md) shows what comes next.
+> **Status: early development.** It works if you run it yourself, with 30 sentences
+> that a fluent speaker hasn't reviewed yet. The design is in [`docs/`](docs/), and [`docs/PLAN.md`](docs/PLAN.md) shows what comes next.
 
 **This is an unofficial project.** It isn't affiliated with or endorsed by Language Transfer, and it
 contains none of the course's audio or transcript. You need the course itself, which is free at

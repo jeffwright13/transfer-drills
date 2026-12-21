@@ -1,11 +1,71 @@
-:root {
-  color-scheme: light dark;
+/* Pico (pico.min.css) sets the general look. These are the few things it doesn't cover. */
+
+body > .container {
+  max-width: 40rem;
+  padding: 1rem;
 }
 
-body {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+h2:focus {
+  outline: none; /* focused by the app only so that screen readers announce the new screen */
+}
+
+#status,
+#status nav,
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#status {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+#status button,
+.quiet button {
+  width: auto;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+}
+
+.preview,
+[role='alert'] {
+  padding: 0.6rem 0.8rem;
+  border-left: 0.3rem solid;
+}
+
+.answer > [lang='es'] {
+  font-size: 1.4rem;
+}
+
+.grades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.grades button {
+  margin: 0;
+  padding: 0.6rem 0.2rem;
+}
+
+.grades small {
+  display: block;
+}
+
+.parts button {
+  width: 100%;
+  text-align: left;
+}
+
+.parts small {
+  display: block;
 }

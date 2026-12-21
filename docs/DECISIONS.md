@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — A miss can be "Something else / not sure", which counts against the focus
+**Decision:** The parts offered after a miss also name the rule they use, and there is one more choice for
+mistakes that match none of them. It is logged as an ordinary miss of the focus. There is no box to type a reason.
+**Rationale:** In the first trial, a learner built a different but correct Spanish sentence with another
+meaning, and couldn't match that to a piece of the expected answer. The learner still didn't produce what the
+sentence practises, so the focus is the fairest guess. The app couldn't use a typed reason.
+
+---
+
 ## 2026-12-21 — The answer log records when a part other than the focus was blamed
 **Decision:** A fourth flag, 8, marks a miss charged to a part of the sentence that isn't its focus. A missed
 retry isn't repeated, and free practice never starts a concept.

@@ -1,0 +1,42 @@
+name: Report a problem with a sentence
+description: The Spanish or the English is wrong, your answer should count too, or it isn't taught by this track.
+title: "Sentence "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thank you! The app fills in the first four boxes. Please don't paste text from the course transcript.
+  - type: input
+    id: exercise
+    attributes:
+      label: Sentence id
+    validations:
+      required: true
+  - type: input
+    id: prompt
+    attributes:
+      label: English
+  - type: input
+    id: answer
+    attributes:
+      label: Spanish
+  - type: input
+    id: content_version
+    attributes:
+      label: Content version
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What's wrong?
+      options:
+        - The Spanish
+        - The English
+        - My answer should count too
+        - Not taught by this track
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details, or the answer you gave

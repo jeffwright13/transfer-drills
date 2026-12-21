@@ -1,8 +1,8 @@
 # transfer-drills: Feature Spec
 
-_Living document. The checker (§3.4), the concepts and words for tracks 2–14, 30 trial exercises, and the
-storage, backup and scheduling code (§5.1 to §5.3, §8, §9) exist, without screens yet. The rest is the intended design. Reasons are in
-`DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
+_Living document. These exist: the checker (§3.4), the concepts and words for tracks 2–14, 30 trial exercises,
+scheduling and practice (§5.1 to §5.4), backup and storage (§8, §9), and the screens marked in §10. The rest is
+the intended design. Reasons are in `DECISIONS.md`. Features marked **[Stage n]** arrive after the first release; see `PLAN.md`._
 
 ## 1. Terms
 
@@ -230,7 +230,8 @@ Nobody needs an account.
 4. The learner chooses **Missed** (`1`), **Slow** (`2`) or **Got it** (`3`). Each button shows when the
    concept would come back, such as "3 days".
 5. After Missed, the build steps become buttons: "Which part went wrong?" The focus is preselected, and
-   `Enter` accepts it.
+   `Enter` accepts it. If the concept is a rule, its button also names it, because a mistake often isn't visible in the
+   correct words. **Something else / not sure** counts as missing the focus. **Back** or `Escape` returns to step 4. An answer with only one part skips this step.
 6. **Undo** (`U`) reverses the last grade. The app keeps the profile as it was before that grade and puts
    it back, so the schedule, the log and the word counts all return together.
 
@@ -274,7 +275,7 @@ concept.
 
 ### 5.4 Session summary
 
-Answered, Got it, Slow and Missed counts, the concepts missed with a **Practise these** button, and when
+Answered, Got it, Slow and Missed counts, the concepts missed with a **Practice these** button, and when
 the next reviews are due. No percentages or streaks.
 
 ### 5.5 Typing [Stage 4]
@@ -430,6 +431,16 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
 | **Words** | §7 |
 | **Settings** | Profile, device, backup and import, about |
 
+**Built so far:** Practice with its summary; a short Home (reviews due, Start, finished track); and a
+Profiles screen with the name, session settings, backup, import, switching and deleting. The rest follow the
+preview, and Profiles becomes part of Settings.
+
+- The first visit asks for a name and the last finished track, or offers to restore a backup.
+- Home says so when no sentence is available for the learner's track, and which track the first one needs.
+- A banner says the sentences aren't reviewed, until every published exercise is `approved`.
+- If saving fails, a message stays until a save works, and offers a backup of what is on screen.
+- A profile open in another tab shows **Use it here**, or lets the learner switch to or create another.
+- Saved data that can't be read can be downloaded as it is.
 - Works from 360 px wide and entirely by keyboard. Results are never shown by color alone.
 - Spanish text is marked `lang="es"`.
 - The header shows the version, read from `package.json`.
@@ -439,12 +450,13 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
 
 ```text
 index.html
-css/            pico.min.css (kept in the repo), main.css
+css/            pico.min.css (kept in the repo, with its license), main.css
 data/           concepts, lexicon, aliases, version, exercises/
 js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, answer
 js/storage/     profile, store, lock, backup
-js/ui/          one module per screen
-js/app.js       startup and navigation
+js/ui/          app.js (navigation and actions), one module per screen, report links, DOM helpers
+js/content.js   loads data/
+js/app.js       startup: connects the browser's features to js/ui/app.js
 scripts/        check-content.js (runs the checker over data/)
 tools/          Python: transcript search, lexicon drafts, coverage report
 tests/          <module>.test.js; tests/python/ for tools
