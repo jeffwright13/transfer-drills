@@ -150,7 +150,7 @@ export function buildFreePractice({ profile, catalog, conceptIds, random }) {
  */
 export function buildCustomPractice({ profile, catalog, tracks, count, random }) {
   const lastShown = findLastShown(profile.answers);
-  let remaining = tracks
+  let remaining = [...new Set(tracks)]
     .map((track) => [...catalog.items.values()].filter((item) => item.track === track).map(({ id }) => id));
   const chosen = [];
   while (chosen.length < count && remaining.some((ids) => ids.length > 0)) {

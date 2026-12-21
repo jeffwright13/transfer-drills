@@ -156,6 +156,7 @@ describe('buildCustomPractice', () => {
     expect(new Set(tracksOf(custom([2], 50)))).toEqual(new Set([2]));
     expect(custom([2], 50)).toHaveLength(LEGAL.length + NO.length);
     expect(custom([5], 50)).toEqual([]);
+    expect(custom([2, 2], 50)).toHaveLength(LEGAL.length + NO.length);
   });
 
   it('shares a short session among the tracks, without repeats', () => {
