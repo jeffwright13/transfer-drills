@@ -48,7 +48,8 @@ One pull request or more per step:
    each imports into real Anki, and importing a second time updates the cards without duplicates or lost history.
 8. ~~50–75 exercises, at least four per scheduled concept.~~ Written: 69, with at least five for each of the 12
    focus concepts. A fluent person still has to approve them.
-9. **The layout reworked** for phones and computers alike, after an outside design review (issue #19).
+9. **The layout reworked** for phones and computers alike, after an outside design review (issue #19;
+   the brief is `reference/ui-review-brief.md`).
 10. **Public launch,** in a later `0.x` version: the report form, only approved exercises, and no banner.
 
 The developer uses the preview before anyone is asked to review.
