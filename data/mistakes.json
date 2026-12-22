@@ -70,7 +70,6 @@
     "right": {"es": "Quiero organizarlo.", "words": ["querer:pres.1s", "organizar:inf+lo:obj"], "concepts": ["inf-after-verb", "pron-on-infinitive"]},
     "wrong": "Quiero lo organizar.",
     "why": "Lo can't stand between the two verbs. Join it to the end of the second one.",
-    "alsoNeeds": ["word-lo"],
     "review": {"status": "checked"}
   },
   {
