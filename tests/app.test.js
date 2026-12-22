@@ -633,6 +633,13 @@ describe('profiles', () => {
     expect(env.store.load(env.store.list()[0].id).profile.answers).toHaveLength(1);
   });
 
+  it('says how to move a profile to another device', async () => {
+    await start({ profiles: [profile()] });
+    click('Profiles');
+    expect(document.body.textContent).toContain('To use this profile on another device, download a backup here and '
+      + 'restore it there. The two copies won’t stay in sync.');
+  });
+
   it('can keep a profile after all', async () => {
     await start({ profiles: [profile()] });
     click('Profiles');
