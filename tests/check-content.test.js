@@ -14,11 +14,16 @@ const legal = {
   focus: 'al-words', steps: [{ es: 'legal', en: 'legal', concept: 'al-words' }],
   review: { status: 'checked' },
 };
+const mistake = {
+  id: 'mis-1', concept: 'expr-es', prompt: "It's legal.", right: legal.answers[0], wrong: 'Lo es legal.',
+  why: 'No word for "it".', review: { status: 'checked' },
+};
 const reviewed = (review) => ({ exercises: { 'a.json': [{ ...legal, review }] } });
 const content = (changes = {}) => ({
   concepts: CONCEPTS, lexicon: LEXICON, aliases: {},
   version: { contentVersion: 1, exerciseFiles: ['a.json'] },
   exercises: { 'a.json': [legal] },
+  mistakes: [mistake],
   ...changes,
 });
 
@@ -45,6 +50,8 @@ describe('findContentProblems', () => {
     ['approval without a name', reviewed({ status: 'approved', date: '2027-01-15' }), /ex-1.*who approved/],
     ['approval without a date', reviewed({ status: 'approved', by: 'reviewer-1' }), /ex-1.*who approved/],
     ['an exercise the checker refuses', { exercises: { 'a.json': [{ ...legal, focus: 'voy-a' }] } }, /ex-1.*voy-a/],
+    ['a mistake with a problem', { mistakes: [{ ...mistake, wrong: 'es legal' }] }, /mis-1.*accepted answer/],
+    ['a mistake without a review', { mistakes: [{ ...mistake, review: undefined }] }, /mis-1.*review status/],
   ])('reports %s', (_name, changes, message) => {
     expect(findContentProblems(content(changes)).join('\n')).toMatch(message);
   });
@@ -65,12 +72,14 @@ describe('main', () => {
     write('aliases.json', {});
     write('version.json', { contentVersion: 1, exerciseFiles: ['a.json'] });
     write('exercises/a.json', [legal]);
+    write('mistakes.json', [mistake]);
   });
   afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
   it('reports success and what still needs confirming', () => {
     expect(main(folder, log)).toBe(0);
     expect(output.join('\n')).toContain('0 of 1 exercises approved');
+    expect(output.join('\n')).toContain('0 of 1 common mistakes approved');
     expect(output.join('\n')).toMatch(new RegExp(`${CONCEPTS.length} of ${CONCEPTS.length} concepts not yet confirmed`));
   });
 
@@ -94,6 +103,12 @@ describe('the real content in data/', () => {
   const trackOf = (id) => entryTrack(lexicon.get(id), concepts);
 
   it('has no problems', () => expect(findContentProblems(real)).toEqual([]));
+
+  it('has at least one common mistake for every focus concept', () => {
+    const covered = new Set(real.mistakes.map(({ concept }) => concept));
+    const focuses = new Set(Object.values(real.exercises).flat().map(({ focus }) => focus));
+    expect([...focuses].filter((id) => !covered.has(id))).toEqual([]);
+  });
 
   it('has no aliases, because nothing applies them to saved profiles yet (SPEC.md §3.1)', () => {
     expect(real.aliases).toEqual({});

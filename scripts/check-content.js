@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { checkExercise } from '../js/core/checker.js';
 import { indexById, isText, repeatedIds, validateConcepts } from '../js/core/curriculum.js';
 import { validateLexicon } from '../js/core/lexicon.js';
+import { findMistakeProblems } from '../js/core/mistakes.js';
 
 const REVIEW_STATUSES = ['draft', 'checked', 'approved'];
 
@@ -20,6 +21,7 @@ export function loadContent(folder) {
     lexicon: read('lexicon.json'),
     aliases: read('aliases.json'),
     version: read('version.json'),
+    mistakes: read('mistakes.json'),
     exercises: Object.fromEntries(files.map((name) => [name, read('exercises', name)])),
   };
 }
@@ -28,7 +30,7 @@ export function loadContent(folder) {
  * @param {ReturnType<typeof loadContent>} content
  * @returns {string[]} problems found; empty when valid
  */
-export function findContentProblems({ concepts, lexicon, aliases, version, exercises }) {
+export function findContentProblems({ concepts, lexicon, aliases, version, mistakes, exercises }) {
   const byId = { concepts: indexById(concepts), lexicon: indexById(lexicon) };
   const broken = [...validateConcepts(concepts), ...validateLexicon(lexicon, byId.concepts)];
   // The checker trusts its lookups, so its results would mean nothing if they are broken.
@@ -39,7 +41,9 @@ export function findContentProblems({ concepts, lexicon, aliases, version, exerc
     ...findVersionProblems(version, Object.keys(exercises)),
     ...findAliasProblems(aliases, byId.concepts),
     ...repeatedIds(all).map((id) => `exercise "${id}" appears more than once`),
-    ...all.flatMap(findReviewProblems),
+    ...all.flatMap((exercise) => findReviewProblems('exercise', exercise)),
+    ...mistakes.flatMap((mistake) => findReviewProblems('mistake', mistake)),
+    ...findMistakeProblems(mistakes, byId, all),
     ...all.flatMap((exercise) => checkExercise(exercise, byId).problems
       .map(({ code, message, answer }) => {
         const where = answer === null ? '' : `, answer ${answer + 1}`;
@@ -48,12 +52,12 @@ export function findContentProblems({ concepts, lexicon, aliases, version, exerc
   ];
 }
 
-function findReviewProblems({ id, review }) {
+function findReviewProblems(kind, { id, review }) {
   if (!REVIEW_STATUSES.includes(review?.status)) {
-    return [`exercise "${id}": review status must be one of ${REVIEW_STATUSES.join(', ')}`];
+    return [`${kind} "${id}": review status must be one of ${REVIEW_STATUSES.join(', ')}`];
   }
   if (review.status === 'approved' && !(isText(review.by) && isText(review.date))) {
-    return [`exercise "${id}": must say who approved it and when`];
+    return [`${kind} "${id}": must say who approved it and when`];
   }
   return [];
 }
@@ -89,13 +93,14 @@ export function main(folder, log) {
   const problems = findContentProblems(content);
   problems.forEach((problem) => log(problem));
 
-  const { concepts, lexicon } = content;
+  const { concepts, lexicon, mistakes } = content;
   const exercises = Object.values(content.exercises).flat();
-  const approved = exercises.filter((exercise) => exercise.review?.status === 'approved').length;
+  const countApproved = (items) => items.filter(({ review }) => review?.status === 'approved').length;
   const unconfirmed = concepts.filter((concept) => !concept.evidence?.confirmedByEar).length;
   log(`${concepts.length} concepts, ${lexicon.length} words, ${exercises.length} exercises, `
     + `${problems.length} problems`);
-  log(`${approved} of ${exercises.length} exercises approved`);
+  log(`${countApproved(exercises)} of ${exercises.length} exercises approved`);
+  log(`${countApproved(mistakes)} of ${mistakes.length} common mistakes approved`);
   log(`${unconfirmed} of ${concepts.length} concepts not yet confirmed by ear`);
   return problems.length > 0 ? 1 : 0;
 }

@@ -44,13 +44,21 @@ export function openWord(root, title, { parts, concepts }, examples) {
     more);
 }
 
-/** A part of a sentence: the idea behind it. */
-export function openPart(root, title, concept, examples) {
-  openPanel(root, title, conceptNote(concept), exampleList(examples));
+/** A part of a sentence: the idea behind it, and what often goes wrong with it. */
+export function openPart(root, title, concept, mistakes, examples) {
+  openPanel(root, title, conceptNote(concept), mistakeList(mistakes), exampleList(examples));
 }
 
 function conceptNote({ title, build, track }) {
   return el('div', {}, el('h3', {}, title), el('p', {}, build, el('small', {}, ` Track ${track}`)));
+}
+
+function mistakeList(mistakes) {
+  return mistakes.length > 0 && [
+    el('h3', {}, 'Common mistakes'),
+    el('ul', {}, mistakes.map(({ prompt, right, wrong, why }) => el('li', {},
+      prompt, el('br'), 'Wrong: ', spanish(wrong, 's'), el('br'), 'Right: ', spanish(right.es, 'strong'), el('small', {}, why)))),
+  ];
 }
 
 function exampleList(examples) {

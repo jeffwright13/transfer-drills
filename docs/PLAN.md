@@ -3,7 +3,7 @@
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
 > **Status, 2026-12-21:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 4 are done, and the
-> preview is online. **Next:** common mistakes, in step 5.
+> preview is online. **Next:** the Home, Concepts, Examples and Words screens, in step 6.
 
 ## Needed from the developer
 
@@ -41,8 +41,8 @@ One pull request or more per step:
 4. ~~**Preview, `v0.2.0`:** publish to GitHub Pages from a workflow that runs after the tests pass on `main`,
    and copies only the files the app needs. It shows a "sentences not yet reviewed" banner, asks search
    engines not to list it, and isn't announced.~~ Done.
-5. ~~**Custom practice** on chosen tracks (`SPEC.md` §5.3).~~ Done. **Drill-downs** (§5.6): ~~words and parts~~
-   (done), then common mistakes.
+5. ~~**Custom practice** on chosen tracks (`SPEC.md` §5.3).~~ Done. ~~**Drill-downs** (§5.6): words, parts and common
+   mistakes.~~ Done. A fluent person still has to approve the 27 mistakes.
 6. The Home, Concepts, Examples and Words screens.
 7. **Exports** (`SPEC.md` §8): sentences and words as TSV and JSON, then as an Anki deck (`.apkg`). Done when
    each imports into real Anki, and importing a second time updates the cards without duplicates or lost history.

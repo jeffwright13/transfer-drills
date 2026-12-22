@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Common mistakes are annotated and checked like exercises
+**Decision:** Each common mistake belongs to one concept, and its right version goes through the same checker as
+every answer. The wrong version and the explanation are plain text, with a list of any extra concepts they need.
+**Rationale:** A mistake must not show later material, and an author's judgement of the track isn't reliable
+enough. The wrong version can't be annotated, because it may contain forms that don't exist. Matching a
+learner's own wrong answer to a mistake was left out, because answers aren't typed yet.
+
+---
+
 ## 2026-12-21 — Learners can practise any tracks, but the finished track stays theirs to set
 **Decision:** Custom practice covers any chosen tracks, including ones not finished yet, and doesn't affect the
 schedule except to bring back a scheduled concept that is missed. The app never raises the finished track by

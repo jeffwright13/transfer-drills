@@ -6,6 +6,7 @@ const files = {
   './data/version.json': { contentVersion: 7, exerciseFiles: ['a.json', 'b.json'] },
   './data/concepts.json': CONCEPTS,
   './data/lexicon.json': LEXICON,
+  './data/mistakes.json': [{ id: 'mis-1' }],
   './data/exercises/a.json': [{ id: 'ex-1' }],
   './data/exercises/b.json': [{ id: 'ex-2' }],
 };
@@ -16,6 +17,7 @@ describe('loadContent', () => {
     const content = await loadContent(fetchFrom(files));
     expect(content.contentVersion).toBe(7);
     expect(content.exercises.map(({ id }) => id)).toEqual(['ex-1', 'ex-2']);
+    expect(content.mistakes.map(({ id }) => id)).toEqual(['mis-1']);
     expect(content.concepts.get('voy-a').track).toBe(7);
     expect(content.lexicon.get('legal:adj').form).toBe('legal');
   });

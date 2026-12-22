@@ -6,6 +6,7 @@ import {
 } from '../core/session.js';
 import { backupFileName, exportProfile, importProfile } from '../storage/backup.js';
 import { describeWord, examplesOfConcept, examplesOfWord, splitAnswer } from '../core/drilldown.js';
+import { mistakesFor, prepareMistakes } from '../core/mistakes.js';
 import { holdLock } from '../storage/lock.js';
 import { createProfile, uniqueName, validateProfile } from '../storage/profile.js';
 import { watchOwner } from '../storage/store.js';
@@ -48,7 +49,8 @@ const IMPORT_ERRORS = {
  */
 export function createApp(env) {
   const { root, header, page, store, content } = env;
-  const isPreview = content.exercises.some(({ review }) => review?.status !== 'approved');
+  const isPreview = [...content.exercises, ...content.mistakes].some(({ review }) => review?.status !== 'approved');
+  const mistakes = prepareMistakes(content.mistakes, content);
   const everyTrack = [...createCatalog(content.exercises, content, LAST_TRACK).items.values()]
     .map(({ track }) => track).sort((a, b) => a - b);
   const sentencesByTrack = new Map(everyTrack.map((track) => [track, everyTrack.filter((each) => each === track).length]));
@@ -374,7 +376,10 @@ export function createApp(env) {
   }
 
   function showPart(text, conceptId) {
-    openPart(root, text, content.concepts.get(conceptId), examplesOfConcept(conceptId, exampleSource()));
+    const { catalog: { items, finishedTrack }, state: { queue, position } } = practice;
+    const [current, ...upcoming] = queue.slice(position).map(({ exerciseId }) => items.get(exerciseId));
+    openPart(root, text, content.concepts.get(conceptId),
+      mistakesFor(conceptId, { mistakes, finishedTrack, current, upcoming }), examplesOfConcept(conceptId, exampleSource()));
   }
 
   /** The title of a rule. For a word or expression it would only repeat the Spanish. */
