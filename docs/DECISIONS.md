@@ -11,6 +11,15 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-21 — Tag each release of new features, and leave the launch's number open
+**Decision:** Each set of new features gets a new minor version and tag, starting with `v0.3.0` for custom
+practice, drill-downs and common mistakes. The public launch will be a later `0.x` version, not fixed in advance.
+**Rationale:** The footer shows the version, and so do backups. While it stayed at `0.2.0`, a report couldn't
+show which features someone had. Keeping `v0.3.0` free for the launch would have meant calling new features a
+patch.
+
+---
+
 ## 2026-12-21 — Common mistakes are annotated and checked like exercises
 **Decision:** Each common mistake belongs to one concept, and its right version goes through the same checker as
 every answer. The wrong version and the explanation are plain text, with a list of any extra concepts they need.
@@ -61,6 +70,7 @@ had saved data, so nothing needs upgrading.
 ---
 
 ## 2026-12-21 — Publish a preview before review, and tag at the preview and the launch
+**Superseded in part by:** 2026-12-21 — Tag each release of new features, and leave the launch's number open
 **Decision:** Once the Practice screen works, the app goes on GitHub Pages as an unannounced preview with a
 banner saying its sentences aren't reviewed. That is `v0.2.0`. The public launch, with only approved
 sentences, is `v0.3.0`.
