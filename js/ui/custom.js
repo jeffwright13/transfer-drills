@@ -6,10 +6,11 @@ const LIMITS = [5, 10, 20, 50];
  * Choose tracks for one session, finished or not.
  *
  * @param {{ sentencesByTrack: Map<number, number>, finishedTrack: number, chosen: Set<number>, limit: number,
- *   onStart: (choice: { tracks: number[], limit: number }) => void, onCancel: () => void }} view
+ *   onStart: (choice: { tracks: number[], limit: number }) => void, onCancel: () => void,
+ *   onDownload: (choice: { tracks: number[], kind: 'sentences' | 'words', format: 'tsv' | 'json' }) => void }} view
  *   `limit` is Infinity for all sentences
  */
-export function customScreen({ sentencesByTrack, finishedTrack, chosen, limit, onStart, onCancel }) {
+export function customScreen({ sentencesByTrack, finishedTrack, chosen, limit, onStart, onCancel, onDownload }) {
   const total = el('p', { role: 'status' });
   const boxes = [...sentencesByTrack].map(([track]) => el('input', {
     type: 'checkbox', name: 'track', value: track, checked: chosen.has(track), onchange: () => showTotal(),
@@ -52,5 +53,20 @@ export function customScreen({ sentencesByTrack, finishedTrack, chosen, limit, o
           LIMITS.map((number) => el('option', { value: number, selected: limit === number }, `Up to ${number}`)))),
       total,
       el('button', { type: 'submit' }, 'Start'),
-      el('button', { type: 'button', class: 'secondary', onclick: onCancel }, 'Cancel')));
+      el('button', { type: 'button', class: 'secondary', onclick: onCancel }, 'Cancel'),
+      downloads(chosenTracks, onDownload)));
+}
+
+/** Download the chosen tracks instead of practising them. */
+function downloads(chosenTracks, onDownload) {
+  const format = el('select', { name: 'format' },
+    el('option', { value: 'tsv' }, 'TSV, for Anki'), el('option', { value: 'json' }, 'JSON, for other programs'));
+  const download = (kind, label) => el('button', { type: 'button', class: 'outline',
+    onclick: () => onDownload({ tracks: chosenTracks(), kind, format: format.value }) }, label);
+  return el('section', {},
+    el('h3', {}, 'Download'),
+    el('p', {}, 'The sentences of the chosen tracks, or the words they teach, to study elsewhere. '
+      + 'Downloading again later updates the same cards in Anki.'),
+    el('label', {}, 'Format', format),
+    el('div', { class: 'quiet' }, download('sentences', 'Download sentences'), download('words', 'Download words')));
 }
