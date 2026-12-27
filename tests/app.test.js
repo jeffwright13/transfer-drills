@@ -386,6 +386,7 @@ describe('custom practice', () => {
   it('downloads the chosen tracks as TSV or JSON', async () => {
     await openCustom({ finishedTrack: 5 });
     click('All tracks');
+    fill('Format', 'tsv');
     click('Download sentences');
     const [name, contents, type] = env.saveFile.mock.calls[0];
     expect(name).toBe(`transfer-drills-sentences-${TODAY}.tsv`);
@@ -397,6 +398,31 @@ describe('custom practice', () => {
     expect(jsonName).toBe(`transfer-drills-words-${TODAY}.json`);
     expect(JSON.parse(json).items.map(({ track }) => track)).toEqual(expect.arrayContaining([2, 12]));
     expect(saved().answers).toEqual([]);
+  });
+
+  it('downloads an Anki deck, made only when asked for', async () => {
+    const deck = new Uint8Array([1, 2, 3]);
+    const makeDeck = vi.fn(async () => deck);
+    await start({ profiles: [profile({ finishedTrack: 5 })], changes: { makeDeck } });
+    click('Custom practice');
+    click('All tracks');
+    expect(makeDeck).not.toHaveBeenCalled();
+    fill('Format', 'apkg');
+    click('Download sentences');
+    await vi.waitFor(() => expect(env.saveFile).toHaveBeenCalled());
+    expect(makeDeck.mock.calls[0][0]).toBe('sentences');
+    expect(makeDeck.mock.calls[0][1]).toHaveLength(8);
+    expect(env.saveFile.mock.calls[0]).toEqual([`transfer-drills-sentences-${TODAY}.apkg`, deck, 'application/octet-stream']);
+  });
+
+  it('says when the Anki deck could not be made', async () => {
+    const makeDeck = vi.fn(async () => { throw new Error('offline'); });
+    await start({ profiles: [profile()], changes: { makeDeck } });
+    click('Custom practice');
+    fill('Format', 'apkg');
+    click('Download words');
+    await vi.waitFor(() => expect(document.querySelector('[role=alert]').textContent).toContain('Anki deck'));
+    expect(env.saveFile).not.toHaveBeenCalled();
   });
 
   it('asks for a track before downloading', async () => {

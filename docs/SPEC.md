@@ -384,7 +384,7 @@ sentence.
 - After 14 days of use without an export, the home screen shows one dismissible reminder. Clearing site
   data erases everything, and some browsers clear it after long disuse.
 
-**Sentences and words** (TSV and JSON built; `.apkg` not yet). For now the learner downloads them from the Custom
+**Sentences and words** (built). For now the learner downloads them from the Custom
 practice screen, for the tracks checked there; they move to the Examples and Words screens when those exist.
 Tracks past the finished one can be included only by checking them, the exception custom practice makes.
 Words are those the checked tracks unlock, each at its earliest route.
@@ -402,10 +402,20 @@ Words are those the checked tracks unlock, each at its earliest route.
   `es = en; …`, tags with spaces. The JSON keeps them as lists, with the schema, export time and versions.
 - Checked 2026-12-23 with Anki's own library (26.11): every column and tag is read, and a second import of a
   newer file updates the changed note only and keeps the reviewed card's schedule.
-- The `.apkg` has one card per row, English to Spanish, in the deck `transfer-drills`. Text is escaped,
-  because Anki treats fields as HTML.
-- An `.apkg` is a zip file holding an SQLite database. `sql.js` and `JSZip` create it in the browser. Both are kept in
-  the repo and loaded only when a deck is exported, since `sql.js` is about 700 KB.
+- The `.apkg` is the default format. It has one card per row, English to Spanish, in the deck
+  `transfer-drills::Sentences` or `transfer-drills::Words`, with its own note type (`transfer-drills sentence`,
+  `transfer-drills word`). The front shows the English and cues; the back the Spanish, alternatives, build steps
+  and track. Text is escaped, because Anki treats fields as HTML.
+- Note types, decks, notes and cards get ids worked out from their names, so every export uses the same ones,
+  and each note's GUID is the row id. Each note's checksum is Anki's own, from SHA-1 of its first field.
+- An `.apkg` is a zip file holding an SQLite database in Anki's older format (schema 11), which current Anki still
+  imports. `sql.js` and `JSZip` create it in the browser. Both are kept in `js/vendor/` with their licenses, and
+  loaded only when a deck is made, since `sql.js` is about 700 KB. A test checks that they match the versions the
+  tests use.
+- Checked 2026-12-27 with Anki's library (26.11), including a deck made in the browser: a newer deck updates the
+  notes and keeps the schedule, the same deck again changes nothing, and nothing is duplicated.
+- **TSV and the deck don't mix.** A deck imported after the TSV skips the notes the TSV made, because they share
+  ids but not a note type. It adds no duplicates, but doesn't replace them. The screen says to use one format.
 - An export holds no profile name, answers or schedule. The profile backup is separate.
 
 **Listening** writes the English with a pause to answer, then the Spanish:
@@ -518,11 +528,13 @@ preview, and Profiles becomes part of Settings.
 index.html
 css/            pico.min.css (kept in the repo, with its license), main.css
 data/           concepts, lexicon, mistakes, aliases, version, exercises/
-js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, drilldown, mistakes, export, answer
+js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, drilldown, mistakes, export, anki, answer
 js/storage/     profile, store, lock, backup
+js/vendor/      sql.js and JSZip, with their licenses; loaded only to make an Anki deck
 js/ui/          app.js (navigation and actions), one module per screen, report links, DOM helpers
 js/content.js   loads data/
 js/app.js       startup: connects the browser's features to js/ui/app.js
+js/deck.js      loads the libraries in js/vendor/ and makes an Anki deck with js/core/anki.js
 scripts/        check-content.js (runs the checker over data/), build-site.sh (the files to publish)
 tools/          Python: transcript search, lexicon drafts, coverage report
 tests/          <module>.test.js; tests/python/ for tools
