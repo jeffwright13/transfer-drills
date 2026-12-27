@@ -2,7 +2,7 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-23:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 5, 7 and 8 are done,
+> **Status, 2026-12-27:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 5, 7 and 8 are done,
 > and `v0.3.0` is online as a preview. **Next:** the outside design review for step 9, which comes before the
 > screens in step 6.
 

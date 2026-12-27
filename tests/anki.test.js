@@ -35,6 +35,8 @@ describe('buildDeck', () => {
     expect(Object.keys(zip.files).sort()).toEqual(['collection.anki2', 'media']);
     expect(await zip.file('media').async('string')).toBe('{}');
     expect(col.ver).toBe(11);
+    // Schema 11 keeps the collection's own times in milliseconds, apart from its creation day.
+    expect([col.crt, col.mod, col.scm]).toEqual([now.getTime() / 1000, now.getTime(), now.getTime()]);
   });
 
   it('makes one note and one new card per row, using the row id as the note id Anki keeps', async () => {

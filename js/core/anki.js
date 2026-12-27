@@ -115,7 +115,7 @@ export async function buildDeck(kind, rows, { SQL, JSZip, sha1, now }) {
   try {
     db.exec(SCHEMA);
     db.run('INSERT INTO col VALUES (1, ?, ?, ?, 11, 0, 0, 0, ?, ?, ?, ?, ?)', [
-      mod, mod, mod * 1000,
+      mod, mod * 1000, mod * 1000,
       JSON.stringify({ curDeck: deckId, activeDecks: [deckId], curModel: modelId, nextPos: rows.length + 1 }),
       JSON.stringify({ [modelId]: noteType(kind, modelId, mod) }),
       JSON.stringify({ [DEFAULT_DECK]: deck(DEFAULT_DECK, 'Default', mod), [deckId]: deck(deckId, deckName, mod) }),
