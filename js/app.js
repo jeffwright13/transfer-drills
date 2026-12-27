@@ -1,5 +1,6 @@
 import { loadContent } from './content.js';
 import { createStore, randomId } from './storage/store.js';
+import { makeDeck } from './deck.js';
 import { createApp } from './ui/app.js';
 import { el } from './ui/dom.js';
 import { UNKNOWN_VERSION, readVersion } from './version.js';
@@ -9,8 +10,8 @@ const fetchFn = (url) => fetch(url);
 const root = document.querySelector('main');
 
 /** Offer text as a download. A browser has no direct way to save a file, so this clicks a temporary link. */
-function saveFile(name, text, type = 'application/json') {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+function saveFile(name, contents, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([contents], { type }));
   el('a', { href: url, download: name }).click();
   // Freed later, because some browsers read it after the click has returned.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -32,6 +33,7 @@ async function start() {
     random: Math.random,
     makeId,
     saveFile,
+    makeDeck,
   }).start();
 }
 

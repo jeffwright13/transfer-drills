@@ -26,7 +26,9 @@ const SAVE_ERRORS = {
   failed: 'Your last change was not saved, because the browser refused to store it.',
   invalid: 'Your last change was not saved, because of a mistake in the app. Please report it.',
 };
-const FILE_TYPES = { tsv: 'text/tab-separated-values;charset=utf-8', json: 'application/json' };
+const FILE_TYPES = {
+  tsv: 'text/tab-separated-values;charset=utf-8', json: 'application/json', apkg: 'application/octet-stream',
+};
 
 const IMPORT_ERRORS = {
   'not-a-backup': "That file isn't a transfer-drills backup.",
@@ -48,7 +50,8 @@ const IMPORT_ERRORS = {
  * @param {() => Date} env.now
  * @param {() => number} env.random
  * @param {() => string} env.makeId
- * @param {(name: string, text: string, type?: string) => void} env.saveFile
+ * @param {(name: string, contents: string | Uint8Array, type?: string) => void} env.saveFile
+ * @param {(kind: string, rows: object[]) => Promise<Uint8Array>} env.makeDeck builds an Anki deck
  */
 export function createApp(env) {
   const { root, header, page, store, content } = env;
@@ -325,10 +328,18 @@ export function createApp(env) {
     // Tracks past the finished one can be chosen here, as in custom practice.
     const wider = createCatalog(content.exercises, content, Math.max(profile.finishedTrack, ...tracks));
     const rows = kind === 'sentences' ? sentenceRows(wider, tracks) : wordRows(content, tracks);
+    const name = exportFileName(kind, format, today());
+    if (format === 'apkg') {
+      env.makeDeck(kind, rows).then((deck) => env.saveFile(name, deck, FILE_TYPES.apkg), () => {
+        message = 'The Anki deck could not be made. Check the connection and try again, or download TSV instead.';
+        render();
+      });
+      return;
+    }
     const text = format === 'tsv'
       ? toTsv(kind, rows)
       : toJson(kind, rows, { appVersion: env.appVersion, contentVersion: content.contentVersion, now: env.now() });
-    env.saveFile(exportFileName(kind, format, today()), text, FILE_TYPES[format]);
+    env.saveFile(name, text, FILE_TYPES[format]);
   }
 
   function beginCustom({ tracks, limit }) {

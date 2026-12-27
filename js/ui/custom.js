@@ -60,13 +60,14 @@ export function customScreen({ sentencesByTrack, finishedTrack, chosen, limit, o
 /** Download the chosen tracks instead of practising them. */
 function downloads(chosenTracks, onDownload) {
   const format = el('select', { name: 'format' },
-    el('option', { value: 'tsv' }, 'TSV, for Anki'), el('option', { value: 'json' }, 'JSON, for other programs'));
+    el('option', { value: 'apkg' }, 'Anki deck, ready to import'), el('option', { value: 'tsv' }, 'TSV, for Anki or a spreadsheet'),
+    el('option', { value: 'json' }, 'JSON, for other programs'));
   const download = (kind, label) => el('button', { type: 'button', class: 'outline',
     onclick: () => onDownload({ tracks: chosenTracks(), kind, format: format.value }) }, label);
   return el('section', {},
     el('h3', {}, 'Download'),
-    el('p', {}, 'The sentences of the chosen tracks, or the words they teach, to study elsewhere. '
-      + 'Downloading again later updates the same cards in Anki.'),
+    el('p', {}, 'The sentences of the chosen tracks, or the words they teach, to study elsewhere. Downloading '
+      + 'again later updates the same cards in Anki. Use one format there: a deck doesn’t replace cards from TSV.'),
     el('label', {}, 'Format', format),
     el('div', { class: 'quiet' }, download('sentences', 'Download sentences'), download('words', 'Download words')));
 }

@@ -11,6 +11,17 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-27 — Anki decks use Anki's older file format and their own note types
+**Decision:** The `.apkg` holds a schema 11 database, the format before Anki 2.1.50, and is the default download.
+Sentences and words each get a deck under `transfer-drills` and a note type of their own, whose ids are worked
+out from fixed names.
+**Rationale:** Every current Anki imports the older format, while the newer one is larger and changes more often.
+Fixed ids let a newer deck update the same notes, which Anki's own library confirmed. A note type of its own
+gives a card layout that shows the build steps, but it means a deck can't take over notes first imported from
+TSV into another note type, so the screen asks learners to keep to one format.
+
+---
+
 ## 2026-12-23 — Downloads start on the Custom practice screen, with ids Anki keeps
 **Decision:** TSV and JSON downloads of sentences and words are offered on the Custom practice screen, for the
 checked tracks, until the Examples and Words screens exist. Every id is written as `td:` plus the exercise or
