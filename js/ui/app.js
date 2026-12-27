@@ -6,6 +6,7 @@ import {
 } from '../core/session.js';
 import { backupFileName, exportProfile, importProfile } from '../storage/backup.js';
 import { describeWord, examplesOfConcept, examplesOfWord, splitAnswer } from '../core/drilldown.js';
+import { exportFileName, sentenceRows, toJson, toTsv, wordRows } from '../core/export.js';
 import { mistakesFor, prepareMistakes } from '../core/mistakes.js';
 import { holdLock } from '../storage/lock.js';
 import { createProfile, uniqueName, validateProfile } from '../storage/profile.js';
@@ -25,6 +26,8 @@ const SAVE_ERRORS = {
   failed: 'Your last change was not saved, because the browser refused to store it.',
   invalid: 'Your last change was not saved, because of a mistake in the app. Please report it.',
 };
+const FILE_TYPES = { tsv: 'text/tab-separated-values;charset=utf-8', json: 'application/json' };
+
 const IMPORT_ERRORS = {
   'not-a-backup': "That file isn't a transfer-drills backup.",
   newer: 'That backup comes from a newer version of this app. Reload the page to update, then try again.',
@@ -45,7 +48,7 @@ const IMPORT_ERRORS = {
  * @param {() => Date} env.now
  * @param {() => number} env.random
  * @param {() => string} env.makeId
- * @param {(name: string, text: string) => void} env.saveFile
+ * @param {(name: string, text: string, type?: string) => void} env.saveFile
  */
 export function createApp(env) {
   const { root, header, page, store, content } = env;
@@ -133,6 +136,7 @@ export function createApp(env) {
       limit: screen.limit ?? Infinity,
       onStart: beginCustom,
       onCancel: goHome,
+      onDownload: downloadTracks,
     }),
     practice: practiceView,
     summary: summaryView,
@@ -309,6 +313,22 @@ export function createApp(env) {
   function daysToNextReview() {
     const dates = Object.entries(profile.concepts).filter(([id]) => catalog.byFocus.has(id)).map(([, { due }]) => due);
     return dates.length > 0 ? daysBetween(today(), dates.sort()[0]) : null;
+  }
+
+  function downloadTracks({ tracks, kind, format }) {
+    if (tracks.length === 0) {
+      screen = { name: 'custom', tracks: new Set(), limit: screen.limit };
+      message = 'Choose at least one track.';
+      render();
+      return;
+    }
+    // Tracks past the finished one can be chosen here, as in custom practice.
+    const wider = createCatalog(content.exercises, content, Math.max(profile.finishedTrack, ...tracks));
+    const rows = kind === 'sentences' ? sentenceRows(wider, tracks) : wordRows(content, tracks);
+    const text = format === 'tsv'
+      ? toTsv(kind, rows)
+      : toJson(kind, rows, { appVersion: env.appVersion, contentVersion: content.contentVersion, now: env.now() });
+    env.saveFile(exportFileName(kind, format, today()), text, FILE_TYPES[format]);
   }
 
   function beginCustom({ tracks, limit }) {

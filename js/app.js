@@ -9,8 +9,8 @@ const fetchFn = (url) => fetch(url);
 const root = document.querySelector('main');
 
 /** Offer text as a download. A browser has no direct way to save a file, so this clicks a temporary link. */
-function saveFile(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+function saveFile(name, text, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   el('a', { href: url, download: name }).click();
   // Freed later, because some browsers read it after the click has returned.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);

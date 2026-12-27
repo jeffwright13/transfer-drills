@@ -384,16 +384,24 @@ sentence.
 - After 14 days of use without an export, the home screen shows one dismissible reminder. Clearing site
   data erases everything, and some browsers clear it after long disuse.
 
-**Sentences and words** (not built yet). The learner exports a list from the Examples or Words screen, so only
-unlocked material can be included.
+**Sentences and words** (TSV and JSON built; `.apkg` not yet). For now the learner downloads them from the Custom
+practice screen, for the tracks checked there; they move to the Examples and Words screens when those exist.
+Tracks past the finished one can be included only by checking them, the exception custom practice makes.
+Words are those the checked tracks unlock, each at its earliest route.
 
 - Sentence columns: id, English, cues, Spanish, alternatives, build steps, track, tags. Word columns: id,
   Spanish, English, type, track, tags. All three formats have the same content.
-- The id comes first, and is also the note's permanent identifier in the `.apkg`, so that importing a newer
-  export updates cards and keeps their review history instead of adding duplicates.
+- The id comes first, and is the note's permanent identifier in Anki (TSV's `#guid column`, and later the
+  `.apkg`), so that importing a newer export updates cards and keeps their review history instead of adding
+  duplicates. It is the exercise or lexicon id with `td:` in front (`td:ex-0026`, `td:vender:inf`), because Anki
+  compares it across the whole collection.
 - Sentences no fluent person has approved are tagged `not-reviewed`, because a deck outlives later corrections.
-- TSV is UTF-8. Tabs and line breaks inside a field become spaces. It starts with Anki's `#` header lines,
-  which name the separator and columns.
+- TSV is UTF-8. Tabs and line breaks inside a field become spaces, and a field with `"` is quoted with the quote
+  doubled. It starts with Anki's header lines: `#separator:tab`, `#html:false`, `#guid column:1`, `#tags column`
+  and `#columns`. Lists inside a field are joined: cues with `; `, alternatives with ` / `, build steps as
+  `es = en; …`, tags with spaces. The JSON keeps them as lists, with the schema, export time and versions.
+- Checked 2026-12-23 with Anki's own library (26.11): every column and tag is read, and a second import of a
+  newer file updates the changed note only and keeps the reviewed card's schedule.
 - The `.apkg` has one card per row, English to Spanish, in the deck `transfer-drills`. Text is escaped,
   because Anki treats fields as HTML.
 - An `.apkg` is a zip file holding an SQLite database. `sql.js` and `JSZip` create it in the browser. Both are kept in
@@ -489,7 +497,7 @@ Renamed, split and merged concept ids (`data/aliases.json`) are translated in `b
 | **Words** | §7 |
 | **Settings** | Profile, device, backup and import, about |
 
-**Built so far:** Practice with its summary; Custom practice; a short Home (reviews due, Start, finished track); and a
+**Built so far:** Practice with its summary; Custom practice, with downloads of sentences and words; a short Home (reviews due, Start, finished track); and a
 Profiles screen with the name, session settings, backup, import, switching and deleting. The rest follow the
 preview, and Profiles becomes part of Settings.
 
@@ -510,7 +518,7 @@ preview, and Profiles becomes part of Settings.
 index.html
 css/            pico.min.css (kept in the repo, with its license), main.css
 data/           concepts, lexicon, mistakes, aliases, version, exercises/
-js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, drilldown, mistakes, answer
+js/core/        text, dates, curriculum, lexicon, checker, scheduler, session, drilldown, mistakes, export, answer
 js/storage/     profile, store, lock, backup
 js/ui/          app.js (navigation and actions), one module per screen, report links, DOM helpers
 js/content.js   loads data/

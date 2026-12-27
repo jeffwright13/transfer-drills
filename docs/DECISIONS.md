@@ -11,6 +11,16 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-23 — Downloads start on the Custom practice screen, with ids Anki keeps
+**Decision:** TSV and JSON downloads of sentences and words are offered on the Custom practice screen, for the
+checked tracks, until the Examples and Words screens exist. Every id is written as `td:` plus the exercise or
+lexicon id, and the TSV names it as Anki's GUID column. The `.apkg` will use the same ids.
+**Rationale:** Custom practice already chooses tracks, and the screens the spec names wait for the design
+review. Anki matches GUIDs across a whole collection, where a bare `ex-0001` could belong to another deck. With
+one id shared by the TSV and the deck, a learner can switch between them without duplicate cards.
+
+---
+
 ## 2026-12-21 — Tag each release of new features, and leave the launch's number open
 **Decision:** Each set of new features gets a new minor version and tag, starting with `v0.3.0` for custom
 practice, drill-downs and common mistakes. The public launch will be a later `0.x` version, not fixed in advance.

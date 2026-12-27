@@ -383,6 +383,30 @@ describe('custom practice', () => {
     expect(text()).toContain('1 of 8');
   });
 
+  it('downloads the chosen tracks as TSV or JSON', async () => {
+    await openCustom({ finishedTrack: 5 });
+    click('All tracks');
+    click('Download sentences');
+    const [name, contents, type] = env.saveFile.mock.calls[0];
+    expect(name).toBe(`transfer-drills-sentences-${TODAY}.tsv`);
+    expect(type).toMatch(/tab-separated/);
+    expect(contents.split('\n').filter((line) => line.startsWith('td:'))).toHaveLength(8);
+    fill('Format', 'json');
+    click('Download words');
+    const [jsonName, json] = env.saveFile.mock.calls[1];
+    expect(jsonName).toBe(`transfer-drills-words-${TODAY}.json`);
+    expect(JSON.parse(json).items.map(({ track }) => track)).toEqual(expect.arrayContaining([2, 12]));
+    expect(saved().answers).toEqual([]);
+  });
+
+  it('asks for a track before downloading', async () => {
+    await openCustom();
+    click('None');
+    click('Download words');
+    expect(env.saveFile).not.toHaveBeenCalled();
+    expect(document.querySelector('[role=alert]').textContent).toContain('at least one track');
+  });
+
   it('can be left without starting', async () => {
     await openCustom();
     click('Cancel');

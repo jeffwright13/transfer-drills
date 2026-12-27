@@ -2,8 +2,9 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-21:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 4 are done, and the
-> preview is online. **Next:** the Home, Concepts, Examples and Words screens, in step 6.
+> **Status, 2026-12-23:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 5 and 8 are done,
+> and `v0.3.0` is online as a preview. **Next:** the Anki deck in step 7, and the outside design review for step
+> 9, which comes before the screens in step 6.
 
 ## Needed from the developer
 
@@ -44,8 +45,9 @@ One pull request or more per step:
 5. ~~**Custom practice** on chosen tracks (`SPEC.md` §5.3).~~ Done. ~~**Drill-downs** (§5.6): words, parts and common
    mistakes.~~ Done. A fluent person still has to approve the 27 mistakes.
 6. The Home, Concepts, Examples and Words screens.
-7. **Exports** (`SPEC.md` §8): sentences and words as TSV and JSON, then as an Anki deck (`.apkg`). Done when
-   each imports into real Anki, and importing a second time updates the cards without duplicates or lost history.
+7. **Exports** (`SPEC.md` §8): ~~sentences and words as TSV and JSON~~ (done, from the Custom practice screen),
+   then as an Anki deck (`.apkg`). Done when each imports into real Anki, and importing a second time updates the
+   cards without duplicates or lost history. The TSV passed that check with Anki's own library.
 8. ~~50–75 exercises, at least four per scheduled concept.~~ Written: 69, with at least five for each of the 12
    focus concepts. A fluent person still has to approve them.
 9. **The layout reworked** for phones and computers alike, after an outside design review (issue #19;
