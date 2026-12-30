@@ -11,6 +11,17 @@ by:**`), and change nothing else. Refer to other entries by date and title._
 
 ---
 
+## 2026-12-30 — Pause the project in favor of an existing Anki deck
+**Decision:** Development stops for now. The repo and the preview stay up for reference, marked as paused.
+**Rationale:** A deck shared by the community, "Language Transfer Spanish - Sentence Recall Deck", covers lessons
+2 to 90: 2,451 words and sentences, in both directions, with audio. This app has 69 unreviewed sentences for tracks
+2 to 14, and content is its largest cost. A pilot that drew an Anki deck from the course itself mostly recreated
+the existing one, without audio, and was not merged.
+**What the app still does differently:** it schedules by concept, never shows grammar from a later track, uses
+original sentences, and explains how each answer is built. Those would be the reasons to resume.
+
+---
+
 ## 2026-12-27 — Anki decks use Anki's older file format and their own note types
 **Decision:** The `.apkg` holds a schema 11 database, the format before Anki 2.1.50, and is the default download.
 Sentences and words each get a deck under `transfer-drills` and a note type of their own, whose ids are worked

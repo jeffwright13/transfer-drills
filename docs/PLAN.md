@@ -2,9 +2,10 @@
 
 _Living document. Open work comes first; finished stages move to the end with their dates._
 
-> **Status, 2026-12-27:** design final, Stages 0 to 2 done. Stage 3 is under way: steps 1 to 5, 7 and 8 are done,
-> and `v0.3.0` is online as a preview. **Next:** the outside design review for step 9, which comes before the
-> screens in step 6.
+> **Status, 2026-12-30: paused.** A community Anki deck already covers most of the need (`DECISIONS.md`,
+> 2026-12-30). Nothing below is scheduled. Stages 0 to 2 are done. Stage 3 stopped with steps 1 to 5, 7 and 8 done,
+> and `v0.4.0` online as a preview. **To resume:** first decide what this app would add to that deck, then start
+> with the outside design review for step 9, which comes before the screens in step 6.
 
 ## Needed from the developer
 

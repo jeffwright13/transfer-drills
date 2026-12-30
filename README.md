@@ -11,15 +11,21 @@ becomes available with the rule that makes it. For example, *exagerar* unlocks a
 turn "-ation" words into verbs (exaggeration → *exageración* → *exagerar*), although the course first says it in
 track 11.
 
-> **Status: early preview.** It's online at <https://jeffwright13.github.io/transfer-drills/>, but not announced
-> yet. Its 69 sentences and 27 explanations of common mistakes haven't been reviewed by a fluent speaker, so some
-> may be wrong. The design is in [`docs/`](docs/), and [`docs/PLAN.md`](docs/PLAN.md) shows what comes next.
+> **Status: paused since 2026-12-30, and kept for reference.** Learners in the community already share an Anki
+> deck, "Language Transfer Spanish - Sentence Recall Deck", that covers lessons 2 to 90 with audio. If you want to
+> practise the course's sentences, start there. This project isn't connected with that deck.
+>
+> The unfinished preview is still at <https://jeffwright13.github.io/transfer-drills/>. It covers tracks 2 to 14.
+> Its 69 sentences and 27 explanations of common mistakes haven't been reviewed by a fluent speaker, so some may
+> be wrong. [`docs/PLAN.md`](docs/PLAN.md) says where the work stopped.
 
 **This is an unofficial project.** It isn't affiliated with or endorsed by Language Transfer, and it
 contains none of the course's audio or transcript. You need the course itself, which is free at
 [languagetransfer.org](https://www.languagetransfer.org/complete-spanish).
 
 ## How you can help
+
+Nobody is working on this at the moment. If it starts again, these would help most:
 
 - **Fluent Spanish speakers:** the practice sentences will need reviewing.
 - **Learners who know the course:** the [track map](docs/SPEC.md#appendix-a-concept-map-for-the-first-release-tracks-214)
