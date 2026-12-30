@@ -18,6 +18,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "check:content": "node scripts/check-content.js",
+    "build:course-deck": "node scripts/build-course-deck.js",
     "serve": "python3 -m http.server 8000 --bind 127.0.0.1"
   },
   "devDependencies": {

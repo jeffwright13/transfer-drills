@@ -34,6 +34,17 @@ const KINDS = {
     back: '{{FrontSide}}<hr id="answer"><div lang="es">{{Spanish}}</div>'
       + '<div class="type">{{Type}}, track {{Track}}</div>',
   },
+  // Built locally from course material by scripts/build-course-deck.js; the site doesn't offer it.
+  course: {
+    deck: 'Language Transfer Spanish',
+    model: 'transfer-drills course',
+    fields: [['English', 'english'], ['Cues', 'cues'], ['Spanish', 'spanish'], ['Alternatives', 'alternatives'],
+      ['Note', 'note'], ['Track', 'track']],
+    front: '<div class="en">{{English}}</div>{{#Cues}}<div class="cues">({{Cues}})</div>{{/Cues}}',
+    back: '{{FrontSide}}<hr id="answer"><div lang="es">{{Spanish}}</div>'
+      + '{{#Alternatives}}<div class="also">Also: <span lang="es">{{Alternatives}}</span></div>{{/Alternatives}}'
+      + '{{#Note}}<div class="steps">{{Note}}</div>{{/Note}}<div class="track">Track {{Track}}</div>',
+  },
 };
 
 /** Anki treats fields as HTML, so text must be escaped. */
@@ -46,6 +57,8 @@ const LISTS = {
   alternatives: (answers) => answers.map(escape).join(' / '),
   steps: (steps) => steps.map(({ es, en }) => `${escape(es)} = ${escape(en)}`).join('<br>'),
 };
+
+const listHtml = (items) => (items.length === 0 ? '' : `<ul>${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`);
 
 /** A number from a name that stays the same in every export, so Anki sees the same note, deck or note type. */
 async function stableId(name, sha1) {
@@ -62,9 +75,9 @@ function noteType(kind, id, mod) {
   };
 }
 
-function deck(id, name, mod) {
+function deck(id, name, mod, desc = '') {
   return {
-    id, name, mod, usn: -1, desc: '', dyn: 0, conf: DEFAULT_CONFIG, collapsed: false, browserCollapsed: false,
+    id, name, mod, usn: -1, desc, dyn: 0, conf: DEFAULT_CONFIG, collapsed: false, browserCollapsed: false,
     extendNew: 10, extendRev: 50, newToday: [0, 0], revToday: [0, 0], lrnToday: [0, 0], timeToday: [0, 0],
   };
 }
@@ -100,17 +113,28 @@ CREATE INDEX ix_revlog_cid ON revlog (cid);
 CREATE INDEX ix_notes_csum ON notes (csum);`;
 
 /**
- * @param {'sentences' | 'words'} kind
- * @param {object[]} rows from sentenceRows or wordRows in export.js
+ * @param {'sentences' | 'words' | 'course'} kind
+ * @param {object[]} rows from sentenceRows or wordRows in export.js, or courseRows in scripts/build-course-deck.js.
+ *   A row with a `subdeck` goes in that deck under the main one
  * @param {{ SQL: object, JSZip: Function, sha1: (text: string) => Promise<string>, now: Date }} tools `SQL` is
  *   sql.js once initialized, and `sha1` gives a hex digest
+ * @param {Record<string, string[]>} [points] what each subdeck teaches, shown when it is opened in Anki
  * @returns {Promise<Uint8Array>} the .apkg file
  */
-export async function buildDeck(kind, rows, { SQL, JSZip, sha1, now }) {
+export async function buildDeck(kind, rows, { SQL, JSZip, sha1, now }, points = {}) {
   const { deck: deckName, fields } = KINDS[kind];
   const mod = Math.floor(now.getTime() / 1000);
   const modelId = await stableId(KINDS[kind].model, sha1);
   const deckId = await stableId(deckName, sha1);
+  const decks = { [DEFAULT_DECK]: deck(DEFAULT_DECK, 'Default', mod), [deckId]: deck(deckId, deckName, mod) };
+  const subdeckIds = new Map([[undefined, deckId]]);
+  for (const { subdeck } of rows) {
+    if (subdeckIds.has(subdeck)) continue;
+    const name = `${deckName}::${subdeck}`; // Anki nests decks by "::" in their names
+    const id = await stableId(name, sha1);
+    subdeckIds.set(subdeck, id);
+    decks[id] = deck(id, name, mod, listHtml(points[subdeck] ?? []));
+  }
   const db = new SQL.Database();
   try {
     db.exec(SCHEMA);
@@ -118,7 +142,7 @@ export async function buildDeck(kind, rows, { SQL, JSZip, sha1, now }) {
       mod, mod * 1000, mod * 1000,
       JSON.stringify({ curDeck: deckId, activeDecks: [deckId], curModel: modelId, nextPos: rows.length + 1 }),
       JSON.stringify({ [modelId]: noteType(kind, modelId, mod) }),
-      JSON.stringify({ [DEFAULT_DECK]: deck(DEFAULT_DECK, 'Default', mod), [deckId]: deck(deckId, deckName, mod) }),
+      JSON.stringify(decks),
       JSON.stringify({ [DEFAULT_CONFIG]: DECK_CONFIG }),
       '{}',
     ]);
@@ -131,7 +155,7 @@ export async function buildDeck(kind, rows, { SQL, JSZip, sha1, now }) {
         noteId, row.id, modelId, mod, ` ${row.tags.join(' ')} `, values.join(SEPARATOR), sortField, checksum,
       ]);
       db.run('INSERT INTO cards VALUES (?, ?, ?, 0, ?, -1, 0, 0, ?, 0, 0, 0, 0, 0, 0, 0, 0, \'\')', [
-        await stableId(`${row.id} card`, sha1), noteId, deckId, mod, position + 1,
+        await stableId(`${row.id} card`, sha1), noteId, subdeckIds.get(row.subdeck), mod, position + 1,
       ]);
     }
     const zip = new JSZip();

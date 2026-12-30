@@ -101,6 +101,45 @@ describe('buildDeck', () => {
   });
 });
 
+describe('buildDeck with subdecks', () => {
+  const card = {
+    id: 'td:course-02-001', english: 'It is <local>.', cues: ['it = a "shop"'], spanish: 'Es local.', alternatives: [],
+    note: 'Ends in -al & stays the same.', track: 2, tags: ['track-02', 'course'], subdeck: 'Track 02',
+  };
+  const later = { ...card, id: 'td:course-03-001', track: 3, subdeck: 'Track 03' };
+  const decksOf = (col) => Object.values(JSON.parse(col.decks));
+
+  it('puts each card in the subdeck its row names, under one parent deck', async () => {
+    const { rows, col } = await open(await make('course', [card, later]));
+    const names = new Map(decksOf(col).map(({ id, name }) => [id, name]));
+    expect([...names.values()].sort()).toEqual([
+      'Default', 'Language Transfer Spanish', 'Language Transfer Spanish::Track 02', 'Language Transfer Spanish::Track 03',
+    ]);
+    expect(rows('SELECT did FROM cards ORDER BY due').map(({ did }) => names.get(did))).toEqual([
+      'Language Transfer Spanish::Track 02', 'Language Transfer Spanish::Track 03',
+    ]);
+  });
+
+  it('shows the note on the back only', async () => {
+    const { rows, col } = await open(await make('course', [card]));
+    expect(rows('SELECT flds FROM notes')[0].flds.split('\x1f')).toEqual([
+      'It is &lt;local&gt;.', 'it = a &quot;shop&quot;', 'Es local.', '', 'Ends in -al &amp; stays the same.', '2',
+    ]);
+    const [{ tmpls: [template] }] = Object.values(JSON.parse(col.models));
+    expect(template.qfmt).not.toContain('{{Note}}');
+    expect(template.afmt).toContain('{{Note}}');
+  });
+
+  it('writes the teaching points as the subdeck description, escaped', async () => {
+    const points = { 'Track 02': ['Stress the <end>.', 'Say every vowel.'] };
+    const { col } = await open(await buildDeck('course', [card, later], { SQL, JSZip, sha1, now }, points));
+    const descriptions = Object.fromEntries(decksOf(col).map(({ name, desc }) => [name, desc]));
+    expect(descriptions['Language Transfer Spanish::Track 02'])
+      .toBe('<ul><li>Stress the &lt;end&gt;.</li><li>Say every vowel.</li></ul>');
+    expect(descriptions['Language Transfer Spanish::Track 03']).toBe('');
+  });
+});
+
 it('keeps the copies of sql.js and JSZip in js/vendor/ the same as the tested ones', () => {
   const same = (vendored, tested) => expect(readFileSync(`js/vendor/${vendored}`).equals(readFileSync(`node_modules/${tested}`))).toBe(true);
   same('sql-wasm-browser.js', 'sql.js/dist/sql-wasm-browser.js');
